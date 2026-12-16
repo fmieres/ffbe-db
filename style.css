@@ -353,3 +353,6 @@ header.top .brand { white-space: nowrap; }
 .tfaces { display: inline-flex; }
 .tfaces img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; margin-left: -4px; }
 .tfaces img:first-child { margin-left: 0; }
+
+/* ownership notice, added by common.js on every page */
+.site-foot { max-width: 1180px; margin: 0 auto; padding: 24px 24px 96px; color: var(--muted); font-size: 12px; border-top: 1px solid rgba(148, 160, 191, 0.2); }

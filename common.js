@@ -249,6 +249,15 @@ async function setupUnitJump() {
 }
 setupUnitJump();
 
+/* Ownership notice at the bottom of every page */
+(function siteFooter() {
+  const f = document.createElement("footer");
+  f.className = "site-foot";
+  f.innerHTML = `Fan-made, non-commercial site. FINAL FANTASY BRAVE EXVIUS and all of its sprites, icons, names and game data are © SQUARE ENIX CO., LTD.
+    I don't own any of them. This site is not affiliated with or endorsed by Square Enix.`;
+  document.body.append(f);
+})();
+
 /* ---- leader skills and unit tags (tools/leaders.py) ---- */
 let _tags;
 const allTags = () => _tags ??= getJSON("data/tags.json").then(list => new Map(list.map(t => [t.id, t])));
