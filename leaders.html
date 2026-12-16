@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leader skills · FFBE JP Offline DB</title>
+<link rel="stylesheet" href="style.css?v=29">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">FFBE JP Offline DB <small>JP units</small></a>
+  <nav class="nav"><a href="skills.html">Skills</a><a href="leaders.html" class="on">Leaders</a><a href="team.html">Team</a><a href="ranking.html">Ranking</a><a href="index.html">Opening debuffs</a></nav>
+  <input id="unitjump" type="text" list="unitlist" placeholder="Go to unit…">
+  <datalist id="unitlist"></datalist>
+</header>
+<main>
+  <h1>Leader skills</h1>
+  <p class="muted">While a unit leads the party, its leader skill boosts the base stats of party members that have the right tags. <a href="tags.html">Browse all tags →</a></p>
+  <div id="forunit"></div>
+  <div class="filters panel">
+    <div id="f-tags"></div>
+    <div class="filter-row"><span class="label">Boosts</span><span id="f-stat"></span></div>
+    <div class="filter-row">
+      <span class="label">Search</span>
+      <input id="q" type="text" placeholder="Leader unit or skill · words in any order">
+      <span class="label" style="width:auto;margin-left:14px">Sort</span>
+      <select id="sort">
+        <option value="atk">Strongest ATK/MAG</option>
+        <option value="def">Strongest DEF/SPR</option>
+        <option value="name">Skill name</option>
+      </select>
+    </div>
+  </div>
+  <p class="summary" id="summary"></p>
+  <div id="elsewhere"></div>
+  <div class="results" id="results"></div>
+</main>
+<script src="common.js?v=12"></script>
+<script src="leaders.js?v=1"></script>
+</body>
+</html>

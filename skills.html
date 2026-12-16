@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills · FFBE JP Offline DB</title>
+<link rel="stylesheet" href="style.css?v=29">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">FFBE JP Offline DB <small>JP units</small></a>
+  <nav class="nav"><a href="skills.html" class="on">Skills</a><a href="leaders.html">Leaders</a><a href="team.html">Team</a><a href="ranking.html">Ranking</a><a href="index.html">Opening debuffs</a></nav>
+  <input id="unitjump" type="text" placeholder="Search units…">
+</header>
+<main>
+  <h1>Skills</h1>
+  <p class="muted">Find who learns a skill: units (with the level they learn it at), summons whose board teaches it, and equipment or materia that grant it.</p>
+
+  <div class="filters panel">
+    <div class="filter-row"><span class="label">Type</span><span id="f-kind"></span></div>
+    <div class="filter-row">
+      <span class="label">Search</span>
+      <input id="q" type="text" placeholder="Skill name · words in any order">
+      <label class="check"><input type="checkbox" id="summon"> Taught by a summon</label>
+      <label class="check"><input type="checkbox" id="item"> From equipment / materia</label>
+      <label class="check"><input type="checkbox" id="starter"> A unit has it at Lv 1</label>
+    </div>
+  </div>
+
+  <p class="summary" id="summary"></p>
+  <div class="panel" style="padding:0">
+    <table class="skilllist">
+      <thead><tr><th>Skill</th><th>Type</th><th class="num">Units</th><th class="num">Summons</th><th class="num">Items</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="muted" id="more"></p>
+</main>
+<script src="common.js?v=12"></script>
+<script src="skills.js?v=4"></script>
+</body>
+</html>

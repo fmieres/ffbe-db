@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JP NV ranking · FFBE JP Offline DB</title>
+<link rel="stylesheet" href="style.css?v=29">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">FFBE JP Offline DB <small>JP units</small></a>
+  <nav class="nav"><a href="skills.html">Skills</a><a href="leaders.html">Leaders</a><a href="team.html">Team</a><a href="ranking.html" class="on">Ranking</a><a href="index.html">Opening debuffs</a></nav>
+  <input id="unitjump" type="text" list="unitlist" placeholder="Go to unit…">
+  <datalist id="unitlist"></datalist>
+</header>
+<main>
+  <h1>JP NV ranking</h1>
+  <p class="muted" id="source"></p>
+
+  <div class="filters panel">
+    <div class="filter-row"><span class="label">Role</span><span id="f-role"></span></div>
+    <div class="filter-row">
+      <span class="label">Search</span>
+      <input id="q" type="text" placeholder="English or Japanese name · any order">
+      <label class="check"><input type="checkbox" id="ingame" checked> Only units in FFBE JP Offline</label>
+      <label class="check"><input type="checkbox" id="debuff"> Has opening debuffs</label>
+    </div>
+  </div>
+
+  <p class="summary" id="summary"></p>
+  <div id="elsewhere"></div>
+  <div class="panel" style="padding:0">
+    <table class="ranking">
+      <thead><tr><th class="num">Rank</th><th></th><th>Unit</th><th>Roles</th><th class="num">Score</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script src="common.js?v=12"></script>
+<script src="ranking.js?v=4"></script>
+</body>
+</html>

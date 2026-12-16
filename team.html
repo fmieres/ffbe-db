@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team builder · FFBE JP Offline DB</title>
+<link rel="stylesheet" href="style.css?v=29">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">FFBE JP Offline DB <small>JP units</small></a>
+  <nav class="nav"><a href="skills.html">Skills</a><a href="leaders.html">Leaders</a><a href="team.html" class="on">Team</a><a href="ranking.html">Ranking</a><a href="index.html">Opening debuffs</a></nav>
+  <input id="unitjump" type="text" list="unitlist" placeholder="Go to unitâ€¦">
+  <datalist id="unitlist"></datalist>
+</header>
+<main>
+  <h1>Team builder</h1>
+  <p class="muted">Pick up to 5 units. Below, every leader skill that boosts at least one of them, most members first. <a href="leaders.html">All leader skills →</a></p>
+  <div class="team" id="team"></div>
+  <div id="teamtags"></div>
+  <div class="filters panel" id="tfilters">
+    <div class="filter-row"><span class="label">Boosts</span><span id="f-stat"></span></div>
+    <div class="filter-row">
+      <span class="label">Show</span><span id="f-show"></span>
+      <span class="label" style="width:auto;margin-left:14px">Sort</span>
+      <select id="sort">
+        <option value="members">Most members boosted</option>
+        <option value="atk">Strongest ATK/MAG</option>
+        <option value="def">Strongest DEF/SPR</option>
+      </select>
+    </div>
+  </div>
+  <p class="summary" id="summary"></p>
+  <div class="results" id="results"></div>
+</main>
+<script src="common.js?v=12"></script>
+<script src="team.js?v=3"></script>
+</body>
+</html>
