@@ -120,11 +120,10 @@ function abilityHTML(a, tags, units, who) {
     more.hidden = !open;
     b.textContent = open ? "Show fewer" : `Show all ${b.parentElement.querySelectorAll(".vcwholist .mini").length}`;
   };
-  // songs play only on this PC or the home network: they live in music/, outside the published folder (serve.py)
-  if (/^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname))
-    fetch("music/index.json").then(r => r.ok ? r.json() : {}).then(m => {
-      if (m[c.id]) document.getElementById("vcsong")?.insertAdjacentHTML("afterend", `<audio controls preload="none" src="music/${esc(m[c.id])}"></audio>`);
-    }).catch(() => {});
+  // songs live in music/, outside the published folder (serve.py); where there is no music/index.json, no player is added
+  fetch("music/index.json").then(r => r.ok ? r.json() : {}).then(m => {
+    if (m[c.id]) document.getElementById("vcsong")?.insertAdjacentHTML("afterend", `<audio controls preload="none" src="music/${esc(m[c.id])}"></audio>`);
+  }).catch(() => {});
   const btn = document.getElementById("vcanim");
   if (btn) btn.onclick = () => {                     // the animation is the scene alone: the game adds the frame and background
     const img = document.getElementById("vcart"), on = btn.classList.toggle("on");

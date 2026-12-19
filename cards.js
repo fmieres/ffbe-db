@@ -1,5 +1,5 @@
 /* Vision cards: one tile per card, filtered by effect group, stats given, series, who the abilities are for (the requirement
-   kinds in tools/build_cards.py REQ_KINDS), and a search over card, ability and effect text. */
+   kinds in tools/build_cards.py REQ_KINDS), and a search over card, song, ability and effect text. */
 const STAT_KEYS = ["HP", "MP", "ATK", "DEF", "MAG", "SPR"];
 const CONTROLS = ["q", "series", "req", "sort"];
 const REQ_GROUPS = [["role", "Role"], ["gender", "Gender"], ["rarity", "Rarity"], ["weapon", "Weapon equipped"],
@@ -33,7 +33,7 @@ function tile(c, shown) {
     ${c.art ? `<img class="vcthumb" loading="lazy" src="cards/thumb/${c.id}.png" alt="">` : `<span class="vcthumb none">?</span>`}
     <span class="vcbody">
       <span class="vcname">${search.mark(c.name)}</span>
-      <span class="meta">${esc(c.series)} · No. ${c.no}${c.max_level > 1 ? ` · Lv ${c.max_level}` : ""}</span>
+      <span class="meta">${esc(c.series)} · No. ${c.no}${c.max_level > 1 ? ` · Lv ${c.max_level}` : ""}${search.active && c.song && search.matches(c.song) ? `<br>${search.mark(c.song)}` : ""}</span>
       <span class="vcstats">${st}</span>
       <span class="vcabil">${names.slice(0, 5).map(a => `<span class="withicon">${skillIcon(a.icon, "small")}<span>${search.mark(a.name)}${a.cond ? ` <span class="badge req" title="${esc(a.cond.text)}">${esc(reqShort(a.cond))}</span>` : ""}</span></span>`).join("")}${names.length > 5 ? `<span class="muted">+${names.length - 5} more</span>` : ""}</span>
     </span>
@@ -67,7 +67,7 @@ function render() {
   cards.forEach((c, i) => {
     c.order = Number(c.id.slice(0, 3)) * 1e6 + i;          // id prefix = release batch: higher is newer
     c.hay = allAbilities(c).map(a => `${a.name} ${a.effects.join(" ")} ${a.cond?.text || ""}`).join(" ")
-      + " " + c.rewards.map(r => r.name).join(" ");
+      + " " + c.rewards.map(r => r.name).join(" ") + " " + (c.song || "");
   });
   const count = new Map();
   for (const c of cards) for (const g of new Set(allAbilities(c).flatMap(a => a.groups))) count.set(g, (count.get(g) || 0) + 1);

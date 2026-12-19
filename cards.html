@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vision cards · FFBE JP Offline DB</title>
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <header class="top">
@@ -21,12 +21,12 @@
     <div class="filter-row"><span class="label">Gives</span><span id="f-stat"></span></div>
     <div class="filter-row">
       <span class="label">Search</span>
-      <input id="q" type="text" placeholder="Card, ability, effect or unit · words in any order">
+      <input id="q" type="text" style="flex:1 1 220px; max-width:100%; min-width:0; box-sizing:border-box" placeholder="Card, song, ability, effect or unit · use OR for several">
       <select id="series"><option value="">All series</option></select>
     </div>
     <div class="filter-row">
       <span class="label">For</span>
-      <select id="req"><option value="">Any requirement</option><option value="none">Any unit (no requirement)</option></select>
+      <select id="req" style="max-width:100%; min-width:0; box-sizing:border-box"><option value="">Any requirement</option><option value="none">Any unit (no requirement)</option></select>
     </div>
     <div class="filter-row">
       <span class="label">Sort</span>
@@ -46,7 +46,7 @@
   <p class="summary" id="summary"></p>
   <div class="vcgrid" id="results"></div>
 </main>
-<script src="common.js?v=18"></script>
-<script src="cards.js?v=2"></script>
+<script src="common.js?v=19"></script>
+<script src="cards.js?v=3"></script>
 </body>
 </html>

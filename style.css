@@ -63,7 +63,7 @@ input[type=text], input[type=number], select {
 label.check { color: var(--muted); font-size: 13px; margin-left: 14px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 
 /* filters */
-.filters { display: grid; gap: 10px; margin: 16px 0 20px; }
+.filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 16px 0 20px; }
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-row .label { width: 90px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
 .chip { border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 999px; padding: 3px 11px; cursor: pointer; font: inherit; font-size: 13px; user-select: none; }

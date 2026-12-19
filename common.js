@@ -184,7 +184,19 @@ function highlight(text, words) {
   return out + (open ? "</b>" : "");
 }
 
-/* Search box that filters a page's own list (same matching as the top bar, no dropdown).
+/* A page search can list alternatives with OR (capitals) or |, and "quotes" keep words together as one phrase:
+   terra OR "coin of fate". Gives one word list per alternative; a text matches when all words of any one are in it. */
+function queryAlternatives(q) {
+  const alts = [[]];
+  for (const [, phrase, bar, word] of q.replace(/[“”„]/g, '"').matchAll(/"([^"]*)"?|(\|)|([^\s"|]+)/g)) {
+    if (bar || word === "OR") alts.push([]);
+    else if (fold(phrase ?? word).trim()) alts.at(-1).push(fold(phrase ?? word).trim());
+  }
+  return alts.filter(a => a.length);
+}
+const matchAlternatives = (alts, text) => !alts.length || alts.some(words => matchWords(words, text));
+
+/* Search box that filters a page's own list (like the top bar but with OR and quotes, no dropdown).
    pageSearch("q", "elsewhere", render) wires the input; in render use
    search.matches(...texts) to filter, search.mark(text) to highlight, and
    search.showElsewhere(shownUnitIds, "label") to link matching units that the list doesn't show. */
@@ -193,30 +205,30 @@ function pageSearch(inputId, elsewhereId, onChange) {
   const out = document.getElementById(elsewhereId);
   input.setAttribute("autocomplete", "off");
   input.setAttribute("spellcheck", "false");
-  let words = queryWords(input.value), token = 0;
-  input.addEventListener("input", () => { words = queryWords(input.value); onChange(); });
+  let alts = queryAlternatives(input.value), token = 0;
+  input.addEventListener("input", () => { alts = queryAlternatives(input.value); onChange(); });
   return {
-    get active() { return words.length > 0; },
-    matches: (...texts) => matchWords(words, texts.filter(Boolean).join(" ")),
-    mark: text => highlight(text, words),
+    get active() { return alts.length > 0; },
+    matches: (...texts) => matchAlternatives(alts, texts.filter(Boolean).join(" ")),
+    mark: text => highlight(text, alts.flat()),
     async showElsewhere(shownIds, label) {
       const t = ++token;
-      const html = await elsewhereHTML(words, shownIds, label);
+      const html = await elsewhereHTML(alts, shownIds, label);
       if (t === token) out.innerHTML = html;                        // ignore answers to older keystrokes
     },
   };
 }
 
 /* Units that match the search but aren't on this page, as small links: "Not in this list: ...". */
-async function elsewhereHTML(words, shownIds, why) {
-  if (!words.length) return "";
+async function elsewhereHTML(alts, shownIds, why) {
+  if (!alts.length) return "";
   const shown = new Set(shownIds);
-  const units = (await allUnits()).filter(u => !shown.has(u.id) && words.every(w => u.hay.includes(w)));
+  const units = (await allUnits()).filter(u => !shown.has(u.id) && alts.some(words => words.every(w => u.hay.includes(w))));
   if (!units.length) return "";
   const more = units.length > 12 ? ` <span class="muted">+${units.length - 12} more</span>` : "";
   return `<div class="elsewhere"><span class="muted">${esc(why)}</span>` + units.slice(0, 12).map(u =>
     `<a class="mini" href="unit.html?id=${u.id}"><img loading="lazy" src="sprites/thumb/${u.id}.png" alt="" onerror="this.remove()">
-      <span>${highlight(u.name, words)} <em>${esc(u.form)}</em></span></a>`).join("") + more + `</div>`;
+      <span>${highlight(u.name, alts.flat())} <em>${esc(u.form)}</em></span></a>`).join("") + more + `</div>`;
 }
 
 async function setupUnitJump() {
