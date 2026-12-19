@@ -1,7 +1,8 @@
 /* Team builder: up to 5 units (?u=id,id,...) and the leader skills that boost at least one of them.
    A leader skill line boosts a member when one of its tag terms is all on that member (whoMatches);
-   A member's numbers are its strongest line's (the game client decides whether several lines stack, and the data can't tell). */
+   A member's numbers are its strongest line's per stat, which is what the game does (docs/team_builder_plan.md). */
 const MAX = 5;
+let leaderId = "";                                   // the leader skill counted in the stats ("" = none)
 const team = [];                                    // unit page JSON of each member, in slot order
 const stats = new Set(), show = new Set();
 const CONTROLS = ["sort"];
@@ -17,6 +18,7 @@ function drawTeam() {
       <a class="slot-link" href="unit.html?id=${esc(u.id)}" title="Open ${esc(u.name)}'s page">
         <img src="sprites/thumb/${esc(u.id)}.png" alt="" onerror="this.remove()">
         <span class="slot-name">${esc(u.name)}</span><span class="slot-form">${esc(u.form)}</span></a>
+      <button type="button" class="chip slot-gear" data-gear="${i}">${esc(Builder.summary(u))}</button>
       <button class="slot-x" data-drop="${i}" title="Remove from team" aria-label="Remove ${esc(u.name)}">×</button>
     </div>`);
   if (team.length < MAX) slots.push(`<div class="slot add"><div class="jump teampick">
@@ -86,17 +88,30 @@ function setupPicker() {
 
 async function add(id) {
   if (team.length >= MAX || team.some(u => u.id === id)) return;
-  team.push(await loadUnit(id));
-  drawTeam();
-  render();
+  const [u] = await Promise.all([loadUnit(id), Builder.load()]);
+  if (team.length >= MAX || team.some(x => x.id === id)) return;      // added twice while loading
+  Builder.give(u);
+  team.push(u);
+  Builder.show(team.length - 1);
+  refresh();
   document.getElementById("pick")?.focus();
 }
 
 document.addEventListener("click", e => {
   const drop = e.target.closest("[data-drop]");
-  if (drop) { team.splice(+drop.dataset.drop, 1); drawTeam(); render(); }
-  if (e.target.closest("#clearteam")) { team.length = 0; drawTeam(); render(); }
+  if (drop) { team.splice(+drop.dataset.drop, 1); refresh(); }
+  if (e.target.closest("#clearteam")) { team.length = 0; leaderId = ""; refresh(); }
+  const lead = e.target.closest("[data-lead]");
+  if (lead) { leaderId = leaderId === lead.dataset.lead ? "" : lead.dataset.lead; refresh(); }
 });
+
+/* the leader skill in use, as [HP, MP, ATK, DEF, MAG, SPR] for one member; null when it does not boost it */
+function leaderStats(u) {
+  const lines = data.skills[leaderId]?.lines.filter(l => whoMatches(l.who, u.tagSet)) || [];
+  const t = totals(lines);
+  return lines.length ? ["HP", "MP", "ATK", "DEF", "MAG", "SPR"].map(k => t[k] || 0) : null;
+}
+const refresh = () => { drawTeam(); Builder.draw(); render(); };
 
 /* ---- leader skills for this team ---- */
 function totals(lines) {                           // per stat, the strongest line that hits one member
@@ -109,7 +124,7 @@ const best = (t, keys) => Math.max(0, ...keys.map(k => t[k] || 0));
 function render() {
   const results = document.getElementById("results"), summary = document.getElementById("summary");
   document.getElementById("tfilters").hidden = !team.length;
-  pageState.save({ u: team.map(u => u.id), stat: stats, show, ...controlState(CONTROLS) });
+  pageState.save({ u: team.map(u => u.id), lead: leaderId, ...Builder.state(), stat: stats, show, ...controlState(CONTROLS) });
   if (!team.length) {
     summary.textContent = "";
     results.innerHTML = `<p class="muted">Add a unit to see which leader skills boost your team.</p>`;
@@ -133,12 +148,12 @@ function render() {
     const power = members.reduce((n, m) => n + best(m.t, key), 0);   // summed over the members it boosts
     cards.push({ id, ls, leaders, mine, members, power });
   }
-  cards.sort((a, b) => (sort === "members" ? b.members.length - a.members.length : 0)
+  cards.sort((a, b) => (b.id === leaderId) - (a.id === leaderId) || (sort === "members" ? b.members.length - a.members.length : 0)
     || b.power - a.power || b.mine.length - a.mine.length || a.ls.name.localeCompare(b.ls.name));
 
   summary.textContent = `${cards.length} leader skills boost at least one member` +
     (cards.some(c => c.mine.length) ? ` · ${cards.filter(c => c.mine.length).length} of them led by a unit in your team` : "");
-  results.innerHTML = cards.map(({ ls, leaders, mine, members }) => {
+  results.innerHTML = cards.map(({ id, ls, leaders, mine, members }) => {
     const hit = new Set(members.flatMap(m => m.lines));
     return `<div class="card lscard teamcard${mine.length ? " mine" : ""}">
       <div class="leaders">${leaders.map(u => `<a class="who${ids.has(u.unit) ? " inteam" : ""}" href="unit.html?id=${u.unit}">
@@ -147,7 +162,8 @@ function render() {
         || `<span class="muted">No JP unit has it</span>`}</div>
       <div>
         <div class="withicon">${skillIcon(ls.icon, "small")}<b>${esc(ls.name)}</b>
-          <span class="count ${members.length === team.length ? "all" : ""}">${members.length} / ${team.length} boosted</span></div>
+          <span class="count ${members.length === team.length ? "all" : ""}">${members.length} / ${team.length} boosted</span>
+          <button type="button" class="chip${id === leaderId ? " on" : ""}" data-lead="${esc(id)}">${id === leaderId ? "Counted in stats" : "Count in stats"}</button></div>
         <div class="lslines">${leaderLinesHTML(tags, ls, l => hit.has(l))}</div>
         <div class="boosted">${members.map(m => `<a class="bmember" href="unit.html?id=${esc(m.u.id)}" title="${esc(m.u.name)} (${esc(m.u.form)})">
           <img src="sprites/thumb/${esc(m.u.id)}.png" alt="" onerror="this.remove()">
@@ -167,12 +183,16 @@ function render() {
   pageState.list("show").forEach(k => show.add(k));
   restoreControls(CONTROLS);
   ids = [...new Set(pageState.list("u"))].slice(0, MAX);
+  const kits = new Map(pageState.list("u").map((id, i) => [id, pageState.get(`k${i}`)]));
+  if (ids.length) await Builder.load();
   team.push(...(await Promise.all(ids.map(id => loadUnit(id).catch(() => null)))).filter(Boolean));
+  for (const u of team) Builder.give(u, kits.get(u.id));
+  leaderId = data.skills[pageState.get("lead")] ? pageState.get("lead") : "";
+  Builder.start(team, () => { drawTeam(); render(); }, leaderStats);
 
   chipGroup(document.getElementById("f-stat"), ["ATK", "MAG", "DEF", "SPR", "HP"], stats, "", render);
   chipGroup(document.getElementById("f-show"), [SHOW_ALL, SHOW_MINE], show, "", render);
   document.getElementById("sort").addEventListener("input", render);
-  drawTeam();
-  render();
+  refresh();
   keepScroll();
 })();

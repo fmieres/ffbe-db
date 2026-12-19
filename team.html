@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team builder · FFBE JP Offline DB</title>
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 <header class="top">
@@ -15,9 +15,12 @@
 </header>
 <main>
   <h1>Team builder</h1>
-  <p class="muted">Pick up to 5 units. Below, every leader skill that boosts at least one of them, most members first. <a href="leaders.html">All leader skills →</a></p>
+  <p class="muted">Pick up to 5 units, give them gear and see their final stats. Then every leader skill that boosts at least one of them; count one in to add it to the stats. The link in the address bar keeps the whole team. <a href="leaders.html">All leader skills →</a></p>
   <div class="team" id="team"></div>
+  <div id="builder"></div>
+  <dialog id="gearpick"></dialog>
   <div id="teamtags"></div>
+  <h2>Leader skills</h2>
   <div class="filters panel" id="tfilters">
     <div class="filter-row"><span class="label">Boosts</span><span id="f-stat"></span></div>
     <div class="filter-row">
@@ -33,7 +36,9 @@
   <p class="summary" id="summary"></p>
   <div class="results" id="results"></div>
 </main>
-<script src="common.js?v=19"></script>
-<script src="team.js?v=3"></script>
+<script src="common.js?v=20"></script>
+<script src="builder-calc.js?v=1"></script>
+<script src="builder.js?v=3"></script>
+<script src="team.js?v=4"></script>
 </body>
 </html>

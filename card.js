@@ -120,7 +120,6 @@ function abilityHTML(a, tags, units, who) {
     more.hidden = !open;
     b.textContent = open ? "Show fewer" : `Show all ${b.parentElement.querySelectorAll(".vcwholist .mini").length}`;
   };
-  // songs live in music/, outside the published folder (serve.py); where there is no music/index.json, no player is added
   fetch("music/index.json").then(r => r.ok ? r.json() : {}).then(m => {
     if (m[c.id]) document.getElementById("vcsong")?.insertAdjacentHTML("afterend", `<audio controls preload="none" src="music/${esc(m[c.id])}"></audio>`);
   }).catch(() => {});

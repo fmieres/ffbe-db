@@ -411,7 +411,8 @@ function visionCardHTML(c) {
     const el = ev.target.closest?.("[data-card]");
     if (!el || el === cur) return;
     cur = el;
-    if (!box.isConnected) document.body.append(box);
+    const home = el.closest("dialog") || document.body;          // an open dialog covers the page, so the card goes inside it
+    if (box.parentNode !== home) home.append(box);
     const html = await load(el.dataset.card).catch(() => "");
     if (cur !== el || !html) return;
     box.innerHTML = html;
