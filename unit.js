@@ -186,7 +186,7 @@ function draw(u, tags) {
       <div class="withicon">${skillIcon(u.lb.icon, "mid")}<b style="font-size:15px">${esc(u.lb.name)}</b> <span class="muted">· ${u.lb.cost_min ?? "?"}${u.lb.cost_max !== u.lb.cost_min ? `→${u.lb.cost_max}` : ""} crystals · max level ${u.lb.levels}</span></div>${multiButtons(multisIn(u.lb.effects), u.lb.name)}
       <div style="margin:6px 0">${esc(u.lb.description).replace(/<br>/g, "<br>").replace(/\n/g, "<br>")}</div>
       <table><thead><tr><th>Target</th><th>Level 1</th><th>Max level</th></tr></thead><tbody>
-      ${u.lb.effects.map(e => `<tr><td class="muted" style="width:110px">${esc(e.target || "")}</td><td class="eff">${esc(e.text || "")}</td><td class="eff">${esc(e.text_max || e.text || "")}${multiHTML(e.multi)}${castsHTML(e)}</td></tr>`).join("")}
+      ${u.lb.effects.map(e => `<tr><td class="muted" style="width:110px">${esc(e.target || "")}</td><td class="eff">${effectText(e.text)}</td><td class="eff">${effectText(e.text_max || e.text)}${multiHTML(e.multi)}${castsHTML(e)}</td></tr>`).join("")}
       </tbody></table></div>` : "";
 
   const tagRows = list => TAG_GROUPS.map(g => [g, list.filter(t => tags.get(t)?.group === g)]).filter(([, ts]) => ts.length)
@@ -203,7 +203,15 @@ function draw(u, tags) {
       <p class="muted" style="margin:8px 0 0;font-size:12px">Boosts party members with these tags, as % of their base stats, while this unit leads.${u.leader.shared ? " The game gives one tag list for every line." : ""} Highlighted: lines that boost this unit too.</p>
     </div>` : "";
 
-  const tm = t => t ? `${esc(t.name || t.id)} <span class="muted">(${esc(t.type)})</span>` : "—";
+  /* TMR / STMR: a link to the item page, with its hover card */
+  const tm = t => {
+    if (!t) return "—";
+    const key = (t.type === "materia" ? "m" : "e") + t.id;
+    return `<a href="item.html?id=${key}" data-card="item:${key}">${esc(t.name || t.id)}</a> <span class="muted">(${esc(t.type)})</span>`;
+  };
+  const cardsOf = UNIT_CARDS[u.id] || [];
+  const vc = cardsOf.length ? `<div>Vision card</div><div>${[...new Map(cardsOf.map(c => [c.id, c])).values()].map(c =>
+      `<a href="card.html?id=${c.id}" data-card="vc:${c.id}">${esc(c.name)}</a> <span class="muted">(NV EX rank ${c.rank})</span>`).join("<br>")}</div>` : "";
 
   page.innerHTML = `
     <div class="hero">
@@ -228,6 +236,7 @@ function draw(u, tags) {
         <div>Equipment</div><div>${esc(u.equips.join(", "))}</div>
         <div>TMR</div><div>${tm(u.tmr)}</div>
         <div>STMR</div><div>${tm(u.stmr)}</div>
+        ${vc}
       </div>
       <h2>Element resistance</h2>${resists(u.element_resist, ELEMENTS)}
       <h2>Ailment resistance</h2>${resists(u.ailment_resist, AIL)}</div>
@@ -292,12 +301,14 @@ function restorePlace(place) {
   setTimeout(() => { moved = true; document.removeEventListener("load", again, true); }, 2500);
 }
 
+let UNIT_CARDS = {};                                   // unit page -> vision cards its unit gives (tools/build_cards.py)
+
 (async () => {
   const page = document.getElementById("page");
   const cache = new Map();
   const load = id => cache.get(id) ?? cache.set(id, getJSON(`data/unit/${id}.json`)).get(id);
   let tags, u;
-  try { [u, tags] = await Promise.all([load(pageState.get("id")), allTags()]); }
+  try { [u, tags, UNIT_CARDS] = await Promise.all([load(pageState.get("id")), allTags(), getJSON("data/unit_cards.json").catch(() => ({}))]); }
   catch { page.innerHTML = `<p>Unit ${esc(pageState.get("id"))} not found.</p>`; return; }
   const multiCtl = setupMultis(), unitBar = setupUnitBar();
 

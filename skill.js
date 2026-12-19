@@ -27,35 +27,11 @@ function summonsTab(s) {
     <p class="muted" style="font-size:12px">Learned from the summon's board: open the piece with SP once the summon reaches that ★. Any unit the summon is equipped to can use it.</p>`;
 }
 
-/* where an item comes from: one line per source, with a coloured tag (Vortex sources get their own tag for a vortex page later) */
-function sourceLine(x) {
-  const unit = x.unit ? `<a href="unit.html?id=${x.unit}">${esc(x.name)}</a> <span class="muted">${esc(x.form)}</span>` : "";
-  const path = (...p) => p.filter(Boolean).map(esc).join(" › ");
-  const tag = (cls, label) => `<span class="src ${cls}">${esc(label)}</span>`;
-  switch (x.type) {
-    case "TMR": return `${tag("tmr", "TMR")} ${unit}`;
-    case "STMR": return `${tag("tmr", "STMR")} ${unit}`;
-    case "NV EX rank": return `${tag("tmr", `NV EX rank ${x.rank}`)} ${unit}`;
-    case "Vortex":
-      if (x.event_id) return `${tag("vortex", "Vortex")} ${x.area ? esc(x.area) : `Event <span class="muted">#${esc(x.event_id)}</span>`} · <span class="muted">${esc(x.how)}</span>`;
-      return `${tag("vortex", "Vortex")} ${path(x.area, x.dungeon !== x.area ? x.dungeon : "", x.mission !== x.dungeon ? x.mission : "")}${x.how ? ` · <span class="muted">${esc(x.how)}</span>` : ""}`;
-    case "Story": return `${tag("story", "Story")} ${path(x.world, x.area, x.dungeon, x.mission)} · <span class="muted">${esc(x.how)}</span>`;
-    case "Special mission": return `${tag("other", "Special mission")} ${esc(x.mission)}`;
-    case "Craft": return `${tag("craft", "Craft")} <span class="muted">recipe:</span> ${esc(x.where || "?")}`;
-    case "Shop": return `${tag("shop", "Shop")} ${path(x.town, x.name)}`;
-    case "Exchange": return `${tag("shop", "Exchange")} ${path(x.town, x.name)} · <span class="muted">${esc(x.price)}</span>`;
-    case "Town quest": return `${tag("story", "Town quest")} ${esc(x.name)}${x.town ? ` <span class="muted">· ${esc(x.town)}</span>` : ""}`;
-    case "Chest": return `${tag("story", "Chest")} ${esc(x.town || "Exploration")}`;
-    case "Colosseum": return `${tag("other", "Colosseum")}`;
-    default: return `${tag("other", x.type)}`;
-  }
-}
-
 function itemsTab(s) {
   if (!s.items.length) return `<p class="muted">No equipment or materia grants this skill.</p>`;
   return `<table class="learners items"><thead><tr><th>Item</th><th>Where to get it</th></tr></thead><tbody>
     ${s.items.map(i => `<tr>
-      <td class="iname"><b>${esc(i.name)}</b><div class="muted">${esc(i.type)}${i.rarity ? ` · ${"★".repeat(Math.min(i.rarity, 10))}` : ""}</div></td>
+      <td class="iname"><a class="withicon" href="item.html?id=${itemKey(i)}" data-card="item:${itemKey(i)}"><b>${esc(i.name)}</b></a><div class="muted">${esc(i.type)}${i.rarity ? ` · ${"★".repeat(Math.min(i.rarity, 10))}` : ""}</div></td>
       <td>${i.sources.length ? i.sources.map(x => `<div class="srcline">${sourceLine(x)}</div>`).join("")
         : `<span class="muted">Not found in the game data (may be a drop or a removed event)</span>`}</td>
     </tr>`).join("")}

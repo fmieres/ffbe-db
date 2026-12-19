@@ -49,7 +49,7 @@ function render() {
       const stage = r.stage !== "base" ? ` <span class="badge ex">${esc(r.stage)}</span>` : "";
       const trig = r.triggers.map(t => `<span class="trig">${esc(t)}${t === "Every turn" && r.rate != null ? ` ${r.rate}%` : ""}</span>`).join("");
       const ability = r.ability !== r.passive ? ` → ${esc(r.ability)}` : "";
-      const detail = r.effects.map(e => `<div><span class="tgt">${esc(e.target)}</span>${esc(e.text)}</div>`).join("");
+      const detail = r.effects.map(e => `<div><span class="tgt">${esc(e.target)}</span>${effectText(e.text)}</div>`).join("");
       return `<div class="source">
         <div class="head">${trig} <a class="withicon" href="skill.html?id=${r.passive_id}">${skillIcon(r.icon, "small")}<b>${search.mark(r.passive)}</b></a>${stage}${ability} · ${esc(learn)}</div>
         <div class="tags">${debuffTags(r.debuffs)}</div>

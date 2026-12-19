@@ -5,8 +5,45 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 /* the game's own icon for a skill or limit burst (site/icons/skill/<icon id>.png, made by tools/icons.py) */
 const skillIcon = (icon, cls = "") => icon && icon !== "0"
   ? `<img class="sicon ${cls}" src="icons/skill/${esc(icon)}.png" alt="" loading="lazy" onerror="this.remove()">` : "";
+/* One effect's text as the game writes it: a title line, then detail lines. The details are indented, and stat lists
+   ("HP: 0% / ATK: 50% / DEF: 0% ...") keep only the stats that change (a list with nothing left is dropped). */
+const ZERO = /^\s*([+-]?0+(\.0+)?)?\s*%?\s*$/;
+function dropZeros(line) {
+  if (!line.includes(" / ") || !/: /.test(line)) return line;
+  const parts = line.split(" / ");
+  if (!parts.every(x => x.includes(": "))) return line;
+  return parts.filter(x => !ZERO.test(x.slice(x.indexOf(": ") + 2))).join(" / ");
+}
+/* A line that is a value ("Bird Killer (Physical): 20%", a stat list) rather than a heading or an explanation. When the
+   first line is a heading ("Parameter Boost(s)") everything under it is indented; when it is already a value (a list of
+   killers), the values stay at the left and only the explanations under them are indented. */
+const isValueLine = l => / \/ /.test(l) || /:\s*[-+]?[\d.,]+\s*%?\s*(\(.*\))?$/.test(l);
+/* Explanation lines the game repeats under many effects that say nothing the effect line doesn't already say.
+   Hidden everywhere effects are shown. Matched as whole lines, case and surrounding spaces ignored. Add one per line. */
+const HIDDEN_LINES = new Set([
+  "Deal more damage to certain enemy types",
+  "Adds element to target’s physical or hybrid attacks",
+  "Adds element to target's physical or hybrid attacks",
+  "Boost damage dealt by limit burst",
+  "Boost LB gauge fill rate",
+  "The following ability effects are activated",
+  "Activate the listed abilities at the start of a turn",
+  "Allow caster to temporarily escape battle",
+  "* Power Up effects from LBs/abilities with the same name do not stack",
+  "* Power Up effects from LBs/abilities with different names may not all be added",
+].map(l => l.trim().toLowerCase()));
+/* The game's text joins "Abilities in the list" / "LBs in the list" to the next words with no space */
+const fixText = l => l.replace(/\b(in the list)(?=[A-Z])/g, "$1: ");
+const hiddenLine = l => HIDDEN_LINES.has(l.trim().toLowerCase());
+function effectText(text) {
+  const lines = String(text ?? "").split(/\n|<br>/).map(fixText).map(dropZeros).filter(l => l.trim() && !hiddenLine(l));
+  if (!lines.length) return "";
+  const heading = !isValueLine(lines[0]);
+  return `<span class="ef-title">${esc(lines[0])}</span>` + lines.slice(1).map(l =>
+    heading || !isValueLine(l) ? `<span class="ef-sub">${esc(l)}</span>` : `<span class="ef-line">${esc(l)}</span>`).join("");
+}
 /* A skill's effects; abilities an effect activates or unlocks are written out under it (tools/effects_view.py) */
-const effectsHTML = list => list.map(e => `<div>${e.target ? `<span class="tgt">${esc(e.target)}</span>` : ""}${esc(e.text)}${multiHTML(e.multi)}${castsHTML(e)}</div>`).join("");
+const effectsHTML = list => list.map(e => `<div class="ef">${e.target ? `<span class="tgt">${esc(e.target)}</span>` : ""}${effectText(e.text)}${multiHTML(e.multi)}${castsHTML(e)}</div>`).join("");
 /* Multi-cast rule in words (tools/effects_view.py "multi") */
 const uniqueNames = list => [...new Set(list.map(x => x.name))];
 const multiHTML = m => {
@@ -276,3 +313,102 @@ function statGroups(stats) {
 const statsHTML = stats => statGroups(stats).map(([k, v]) => `<span class="stat">${esc(k)} <b>+${v.toLocaleString()}%</b></span>`).join("");
 const leaderLinesHTML = (tags, ls, mark = () => false) => ls.lines.map((l, i) =>
   `<div class="lsline${mark(l, i) ? " hit" : ""}"><span class="who">${whoHTML(tags, l.who)}</span><span class="stats">${statsHTML(l.stats)}</span></div>`).join("");
+
+/* ---- items (tools/build_items.py): equipment "e<id>", materia "m<id>" ---- */
+/* where an item comes from: one line per source, with a coloured tag (Vortex sources get their own tag for a vortex page later); used by skill.html and item.html */
+function sourceLine(x) {
+  const unit = x.unit ? `<a href="unit.html?id=${x.unit}">${esc(x.name)}</a> <span class="muted">${esc(x.form)}</span>` : "";
+  const path = (...p) => p.filter(Boolean).map(esc).join(" › ");
+  const tag = (cls, label) => `<span class="src ${cls}">${esc(label)}</span>`;
+  switch (x.type) {
+    case "TMR": return `${tag("tmr", "TMR")} ${unit}`;
+    case "STMR": return `${tag("tmr", "STMR")} ${unit}`;
+    case "NV EX rank": return `${tag("tmr", `NV EX rank ${x.rank}`)} ${unit}`;
+    case "Vortex":
+      if (x.event_id) return `${tag("vortex", "Vortex")} ${x.area ? esc(x.area) : `Event <span class="muted">#${esc(x.event_id)}</span>`} · <span class="muted">${esc(x.how)}</span>`;
+      return `${tag("vortex", "Vortex")} ${path(x.area, x.dungeon !== x.area ? x.dungeon : "", x.mission !== x.dungeon ? x.mission : "")}${x.how ? ` · <span class="muted">${esc(x.how)}</span>` : ""}`;
+    case "Story": return `${tag("story", "Story")} ${path(x.world, x.area, x.dungeon, x.mission)} · <span class="muted">${esc(x.how)}</span>`;
+    case "Special mission": return `${tag("other", "Special mission")} ${esc(x.mission)}`;
+    case "Craft": return `${tag("craft", "Craft")} <span class="muted">recipe:</span> ${esc(x.where || "?")}`;
+    case "Shop": return `${tag("shop", "Shop")} ${path(x.town, x.name)}`;
+    case "Exchange": return `${tag("shop", "Exchange")} ${path(x.town, x.name)} · <span class="muted">${esc(x.price)}</span>`;
+    case "Town quest": return `${tag("story", "Town quest")} ${esc(x.name)}${x.town ? ` <span class="muted">· ${esc(x.town)}</span>` : ""}`;
+    case "Chest": return `${tag("story", "Chest")} ${esc(x.town || "Exploration")}`;
+    case "Colosseum": return `${tag("other", "Colosseum")}`;
+    default: return `${tag("other", x.type)}`;
+  }
+}
+
+const itemKey = i => (i.kind === "Materia" ? "m" : "e") + i.id;
+const STAT_NAMES = [["hp", "HP"], ["mp", "MP"], ["atk", "ATK"], ["def", "DEF"], ["mag", "MAG"], ["spr", "SPR"]];
+const itemStatsHTML = st => STAT_NAMES.filter(([k]) => st[k]).map(([k, l]) => `<span class="stat">${l} <b>+${st[k].toLocaleString()}</b></span>`).join("");
+const pctList = o => Object.entries(o).map(([k, v]) => `${esc(k)} ${v > 0 ? "+" : ""}${v}%`).join(", ");
+/* the lines under an item's stats: weapon element, resistances, ailments it inflicts */
+function itemTraitsHTML(it) {
+  return [it.element.length ? `<div><span class="muted">Element:</span> ${it.element.map(esc).join(", ")}</div>` : "",
+    it.accuracy ? `<div><span class="muted">Accuracy:</span> +${it.accuracy}%</div>` : "",
+    Object.keys(it.element_resist).length ? `<div><span class="muted">Element resist:</span> ${pctList(it.element_resist)}</div>` : "",
+    Object.keys(it.ailment_resist).length ? `<div><span class="muted">Ailment resist:</span> ${pctList(it.ailment_resist)}</div>` : "",
+    Object.keys(it.inflicts).length ? `<div><span class="muted">Inflicts:</span> ${pctList(it.inflicts)}</div>` : ""].join("");
+}
+const itemTypeText = it => `${it.type}${it.rarity ? ` · ${"★".repeat(Math.min(it.rarity, 10))}` : ""}`;
+/* the hover card of an item: everything it gives, in a small box */
+function itemCardHTML(it) {
+  return `<div class="hc-head">${skillIcon(it.icon)}<div><b>${esc(it.name)}</b><div class="muted">${esc(itemTypeText(it))}</div></div></div>
+    ${Object.keys(it.stats).length ? `<div class="hc-stats">${itemStatsHTML(it.stats)}</div>` : ""}
+    ${itemTraitsHTML(it)}
+    ${it.abilities.map(a => `<div class="hc-ab"><b class="withicon">${skillIcon(a.icon, "small")}<span>${esc(a.name)}</span></b>
+      ${a.effects.map(e => `<div class="ef">${effectText(e)}</div>`).join("")}</div>`).join("")}
+    ${it.short ? `<div class="hc-desc">${esc(it.short)}</div>` : ""}`;
+}
+/* the hover card of a vision card (data/cards.json) */
+function visionCardHTML(c) {
+  const abil = [...new Set(c.levels.flatMap(l => l.abilities.map(a => `Lv ${l.level} · ${a.name}${a.cond ? " (req)" : ""}`)))];
+  return `<div class="hc-head">${c.art ? `<img class="hc-vc" src="cards/thumb/${c.id}.png" alt="">` : ""}<div><b>${esc(c.name)}</b>
+      <div class="muted">${esc(c.series)} · Vision card · Lv ${c.max_level}</div>
+      <div class="hc-stats">${itemStatsHTML(Object.fromEntries(Object.entries(c.stats).map(([k, v]) => [k, v[1]])))}</div></div></div>
+    ${abil.map(a => `<div>${esc(a)}</div>`).join("")}`;
+}
+
+/* Hover cards: any element with data-card="item:<key>" or "vc:<card id>" shows a card on mouse hover (not on touch
+   screens, where a tap simply opens the link). The data is fetched on the first hover and kept. */
+(() => {
+  if (!matchMedia("(hover: hover)").matches) return;
+  const cache = new Map();
+  let cardsP;
+  const load = spec => {
+    if (!cache.has(spec)) {
+      const [kind, id] = [spec.slice(0, spec.indexOf(":")), spec.slice(spec.indexOf(":") + 1)];
+      cache.set(spec, kind === "item" ? getJSON(`data/item/${id}.json`).then(itemCardHTML)
+        : (cardsP ??= getJSON("data/cards.json")).then(cs => { const c = cs.find(x => x.id === id); return c ? visionCardHTML(c) : ""; }));
+    }
+    return cache.get(spec);
+  };
+  const box = document.createElement("div");
+  box.className = "hovercard";
+  box.hidden = true;
+  let cur = null;
+  const place = el => {
+    const r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    let x = Math.min(r.left, innerWidth - w - 8), y = r.bottom + 6;
+    if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+    box.style.left = `${Math.max(8, x)}px`;
+    box.style.top = `${y}px`;
+  };
+  document.addEventListener("mouseover", async ev => {
+    const el = ev.target.closest?.("[data-card]");
+    if (!el || el === cur) return;
+    cur = el;
+    if (!box.isConnected) document.body.append(box);
+    const html = await load(el.dataset.card).catch(() => "");
+    if (cur !== el || !html) return;
+    box.innerHTML = html;
+    box.hidden = false;
+    place(el);
+  });
+  document.addEventListener("mouseout", ev => {
+    const el = ev.target.closest?.("[data-card]");
+    if (el && el === cur && !el.contains(ev.relatedTarget)) { cur = null; box.hidden = true; }
+  });
+  addEventListener("scroll", () => { cur = null; box.hidden = true; }, { passive: true });
+})();
