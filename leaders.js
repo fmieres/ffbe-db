@@ -26,7 +26,7 @@ function render() {
   document.getElementById("summary").textContent = `${cards.length} leader skills · ${cards.reduce((n, c) => n + c.units.length, 0)} units`;
   document.getElementById("results").innerHTML = cards.map(({ ls, units }) => `<div class="card lscard">
       <div class="leaders">${units.map(u => `<a class="who" href="unit.html?id=${u.unit}">
-        <img class="thumb" loading="lazy" src="sprites/thumb/${u.unit}.png" alt="" onerror="this.remove()">
+        <img class="thumb" loading="lazy" src="sprites/thumb/${spriteId(u.unit)}.png" alt="" onerror="this.remove()">
         <span><span class="uname">${search.mark(u.name)}</span><span class="meta">${esc(u.form)}</span></span></a>`).join("")}</div>
       <div>
         <div class="withicon">${skillIcon(ls.icon, "small")}<b>${search.mark(ls.name)}</b></div>
@@ -70,7 +70,7 @@ function render() {
       const u = await getJSON(`data/unit/${fid}.json`);
       forUnit = { id: u.id, tags: new Set(u.tags) };
       document.getElementById("forunit").innerHTML = `<div class="panel highlight forunit">
-        <img class="thumb" src="sprites/thumb/${esc(u.id)}.png" alt="" onerror="this.remove()">
+        <img class="thumb" src="sprites/thumb/${spriteId(u.id)}.png" alt="" onerror="this.remove()">
         <div>Leaders that boost <a href="unit.html?id=${esc(u.id)}"><b>${esc(u.name)}</b></a> <span class="muted">(${esc(u.form)})</span>
           <div style="margin-top:4px">${u.tags.map(t => tagLink(tags, t)).join("")}</div></div>
         <button class="chip" id="clearfor">Show all leaders</button></div>`;

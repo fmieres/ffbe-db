@@ -16,7 +16,7 @@ function drawTeam() {
   const box = document.getElementById("team");
   const slots = team.map((u, i) => `<div class="slot filled">
       <a class="slot-link" href="unit.html?id=${esc(u.id)}" title="Open ${esc(u.name)}'s page">
-        <img src="sprites/thumb/${esc(u.id)}.png" alt="" onerror="this.remove()">
+        <img src="sprites/thumb/${spriteId(u.id)}.png" alt="" onerror="this.remove()">
         <span class="slot-name">${esc(u.name)}</span><span class="slot-form">${esc(u.form)}</span></a>
       <button type="button" class="chip slot-gear" data-gear="${i}">${esc(Builder.summary(u))}</button>
       <button class="slot-x" data-drop="${i}" title="Remove from team" aria-label="Remove ${esc(u.name)}">×</button>
@@ -44,7 +44,7 @@ function drawTeamTags() {
   box.innerHTML = `<h2>Team tags</h2><div class="panel teamtags">
     ${rows.map(([g, ts]) => `<div class="filter-row"><span class="label">${esc(g)}</span><span class="ttags">${ts.map(([t, us]) =>
       `<span class="ttag${us.length === team.length && team.length > 1 ? " all" : ""}" title="${esc(us.map(u => `${u.name} (${u.form})`).join(", "))}">
-        ${tagLink(tags, t)}<span class="tfaces">${us.map(u => `<img src="sprites/thumb/${esc(u.id)}.png" alt="${esc(u.name)}" onerror="this.remove()">`).join("")}</span></span>`).join("")}</span></div>`).join("")
+        ${tagLink(tags, t)}<span class="tfaces">${us.map(u => `<img src="sprites/thumb/${spriteId(u.id)}.png" alt="${esc(u.name)}" onerror="this.remove()">`).join("")}</span></span>`).join("")}</span></div>`).join("")
       || `<p class="muted" style="margin:0">No tags in this team.</p>`}
     ${untagged.length ? `<p class="muted" style="margin:8px 0 0;font-size:12px">No tags in the game data, so no leader skill boosts them: ${untagged.map(u =>
       `<a href="unit.html?id=${esc(u.id)}">${esc(u.name)} (${esc(u.form)})</a>`).join(", ")}</p>` : ""}
@@ -56,7 +56,7 @@ function setupPicker() {
   if (!input) return;
   const list = input.nextElementSibling;
   let units = null, hits = [], sel = 0;
-  const score = (u, words) => (u.lname.startsWith(words[0]) ? 100 : 0) + (u.form === "NV" ? 8 : u.form === "Brave Shift" ? 6 : 0) + u.rarity - u.lname.length / 100;
+  const score = (u, words) => (u.lname.startsWith(words[0]) ? 100 : 0) + formScore(u.form) + u.rarity - u.lname.length / 100;
   const draw = () => {
     const words = queryWords(input.value);
     if (!words.length || !units) { list.classList.remove("open"); hits = []; return; }
@@ -65,7 +65,7 @@ function setupPicker() {
       .map(u => [score(u, words), u]).sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]);
     sel = 0;
     list.innerHTML = hits.length ? hits.map((u, i) => `<a class="jump-item${i ? "" : " sel"}" role="option" href="#" data-i="${i}">
-        <span class="jump-thumb"><img loading="lazy" src="sprites/thumb/${u.id}.png" alt="" onerror="this.remove()"></span>
+        <span class="jump-thumb"><img loading="lazy" src="sprites/thumb/${spriteId(u.id)}.png" alt="" onerror="this.remove()"></span>
         <span class="jump-text"><span class="jump-name">${highlight(u.name, words)}</span><span class="jump-meta">${esc(u.form)} · ${esc(u.id)}</span></span>
       </a>`).join("") : `<div class="jump-empty">No unit matches</div>`;
     list.classList.add("open");
@@ -157,7 +157,7 @@ function render() {
     const hit = new Set(members.flatMap(m => m.lines));
     return `<div class="card lscard teamcard${mine.length ? " mine" : ""}">
       <div class="leaders">${leaders.map(u => `<a class="who${ids.has(u.unit) ? " inteam" : ""}" href="unit.html?id=${u.unit}">
-        <img class="thumb" loading="lazy" src="sprites/thumb/${u.unit}.png" alt="" onerror="this.remove()">
+        <img class="thumb" loading="lazy" src="sprites/thumb/${spriteId(u.unit)}.png" alt="" onerror="this.remove()">
         <span><span class="uname">${esc(u.name)}</span><span class="meta">${esc(u.form)}${ids.has(u.unit) ? ` · <b class="intag">in your team</b>` : ""}</span></span></a>`).join("")
         || `<span class="muted">No JP unit has it</span>`}</div>
       <div>
@@ -166,7 +166,7 @@ function render() {
           <button type="button" class="chip${id === leaderId ? " on" : ""}" data-lead="${esc(id)}">${id === leaderId ? "Counted in stats" : "Count in stats"}</button></div>
         <div class="lslines">${leaderLinesHTML(tags, ls, l => hit.has(l))}</div>
         <div class="boosted">${members.map(m => `<a class="bmember" href="unit.html?id=${esc(m.u.id)}" title="${esc(m.u.name)} (${esc(m.u.form)})">
-          <img src="sprites/thumb/${esc(m.u.id)}.png" alt="" onerror="this.remove()">
+          <img src="sprites/thumb/${spriteId(m.u.id)}.png" alt="" onerror="this.remove()">
           <span><span class="bname">${esc(m.u.name)}</span>${statsHTML(m.t)}${m.lines.length > 1 ? `<span class="muted" title="More than one line boosts this unit; the numbers are the strongest one">+${m.lines.length - 1} line</span>` : ""}</span></a>`).join("")}</div>
       </div>
     </div>`;

@@ -58,7 +58,7 @@ function render() {
     }).join("");
     return `<div class="card">
       <a class="who" href="unit.html?id=${u.unit}">
-        <img class="thumb" loading="lazy" src="sprites/${u.unit}.png" alt="" onerror="this.remove()">
+        <img class="thumb" loading="lazy" src="sprites/${spriteId(u.unit)}.png" alt="" onerror="this.remove()">
         <span><span class="uname">${search.mark(u.unit_name)}</span><span class="meta">${esc(u.form)} · ${u.unit}</span></span>
       </a>
       <div>${sources}</div>

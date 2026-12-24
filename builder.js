@@ -58,7 +58,7 @@ const Builder = (() => {
   /* who gives an item or card: small sprites with TMR / STMR / EX rank; links only where a tap can't be meant for the row */
   const entry = (where, key) => where === "card" ? D.cards[key] : where === "esper" ? null : D.gear[key];
   const giversHTML = (w, link) => (w || []).map(([label, id]) => {
-    const inner = `<img loading="lazy" src="sprites/thumb/${esc(id)}.png" alt="" onerror="this.remove()"><span class="src tmr">${esc(label)}</span><span>${esc(D.givers[id])}</span>`;
+    const inner = `<img loading="lazy" src="sprites/thumb/${spriteId(id)}.png" alt="" onerror="this.remove()"><span class="src tmr">${esc(label)}</span><span>${esc(D.givers[id])}</span>`;
     return link ? `<a class="giver" href="unit.html?id=${esc(id)}">${inner}</a>` : `<span class="giver">${inner}</span>`;
   }).join("");
   const pageOf = (where, key) => where === "esper" ? "" : `${where === "card" ? "card" : "item"}.html?id=${encodeURIComponent(key)}`;

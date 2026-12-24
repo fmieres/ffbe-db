@@ -1,10 +1,11 @@
 /* Vision cards: one tile per card, filtered by effect group, stats given, series, who the abilities are for (the requirement
    kinds in tools/build_cards.py REQ_KINDS), and a search over card, song, ability and effect text. */
 const STAT_KEYS = ["HP", "MP", "ATK", "DEF", "MAG", "SPR"];
-const CONTROLS = ["q", "series", "req", "sort"];
+const CONTROLS = ["q", "req", "sort"];
+const COLLABS = "Collabs";             // the chip for every series outside Final Fantasy (see isCollabId)
 const REQ_GROUPS = [["role", "Role"], ["gender", "Gender"], ["rarity", "Rarity"], ["weapon", "Weapon equipped"],
   ["series", "Series"], ["tag", "Category"], ["unit", "One unit"], ["other", "Other"]];
-const groups = new Set(), stats = new Set();
+const groups = new Set(), stats = new Set(), series = new Set();
 let cards = [], search;
 
 const allAbilities = c => c.levels.flatMap(l => l.abilities.map(a => ({ ...a, level: l.level })));
@@ -24,6 +25,43 @@ function reqShort(cond) {
   return r.map(x => x.l.replace(/^[^:]+: /, "")).join(" / ");
 }
 
+const isCollabId = id => Number(id) >= 20000;      // 2xxxx collabs, 9xxxx the Global ones
+const isCollab = c => isCollabId(c.series_id);
+
+/* Any of the chosen series. Collabs alone means all of them; with some collab titles chosen too, only those. */
+function seriesOk(c) {
+  if (!series.size || series.has(c.series)) return true;
+  return series.has(COLLABS) && isCollab(c) && !cards.some(x => isCollab(x) && series.has(x.series));
+}
+
+/* Series chips: FFBE, the numbered games, the spin-offs, then Collabs, which opens a second row with each collab title. */
+function seriesChips() {
+  const ids = new Map(), count = new Map();
+  for (const c of cards) { ids.set(c.series, c.series_id); count.set(c.series, (count.get(c.series) || 0) + 1); }
+  const order = s => s === "FFBE" ? 0 : Number(ids.get(s));
+  const names = [...ids.keys()].sort((a, b) => order(a) - order(b));
+  const collabs = names.filter(s => isCollabId(ids.get(s))).sort((a, b) => a.localeCompare(b));
+  count.set(COLLABS, collabs.reduce((n, s) => n + count.get(s), 0));
+  for (const s of [...series]) if (!count.has(s)) series.delete(s);       // unknown name in the link
+  if (collabs.some(s => series.has(s))) series.add(COLLABS);              // open the row for a link to one title
+  const box = document.getElementById("f-series"), more = document.getElementById("f-collab");
+  const chip = s => `<button class="chip${series.has(s) ? " on" : ""}" data-v="${esc(s)}" aria-pressed="${series.has(s)}">${esc(s)} <small>${count.get(s)}</small></button>`;
+  const draw = () => {
+    box.innerHTML = [...names.filter(s => !isCollabId(ids.get(s))), COLLABS].map(chip).join("");
+    more.innerHTML = collabs.map(chip).join("");
+    document.getElementById("collabrow").hidden = !series.has(COLLABS);
+  };
+  for (const el of [box, more]) el.addEventListener("click", e => {
+    const v = e.target.closest(".chip")?.dataset.v;
+    if (!v) return;
+    if (!series.delete(v)) series.add(v);
+    else if (v === COLLABS) collabs.forEach(s => series.delete(s));
+    draw();
+    render();
+  });
+  draw();
+}
+
 function tile(c, shown) {
   const st = STAT_KEYS.filter(k => c.stats[k.toLowerCase()]).map(k =>
     `<span class="stat">${k} <b>+${maxStat(c, k.toLowerCase()).toLocaleString()}</b></span>`).join("");
@@ -41,12 +79,11 @@ function tile(c, shown) {
 }
 
 function render() {
-  const series = document.getElementById("series").value;
   const req = document.getElementById("req").value;
   const sort = document.getElementById("sort").value;
   const out = [];
   for (const c of cards) {
-    if (series && c.series !== series) continue;
+    if (!seriesOk(c)) continue;
     if ([...stats].some(k => !c.stats[k.toLowerCase()])) continue;
     const shown = hits(c, req);
     if ((groups.size || req) && !shown.length) continue;
@@ -59,22 +96,20 @@ function render() {
   document.getElementById("summary").textContent = `${out.length} vision cards`;
   document.getElementById("results").innerHTML = out.map(({ c, shown }) => tile(c, shown)).join("")
     || `<p class="muted">No vision card matches these filters.</p>`;
-  pageState.save({ effect: groups, gives: stats, ...controlState(CONTROLS) });
+  pageState.save({ effect: groups, gives: stats, series, ...controlState(CONTROLS) });
 }
 
 (async () => {
   cards = await getJSON("data/cards.json");
   cards.forEach((c, i) => {
-    c.order = Number(c.id.slice(0, 3)) * 1e6 + i;          // id prefix = release batch: higher is newer
+    // id prefix = release batch: higher is newer. The Global block (No. 9001+) and the EXP card (id 900…) have no date: last
+    c.order = c.no > 9000 || c.id.startsWith("900") ? i : Number(c.id.slice(0, 3)) * 1e6 + i;
     c.hay = allAbilities(c).map(a => `${a.name} ${a.effects.join(" ")} ${a.cond?.text || ""}`).join(" ")
       + " " + c.rewards.map(r => r.name).join(" ") + " " + (c.song || "");
   });
   const count = new Map();
   for (const c of cards) for (const g of new Set(allAbilities(c).flatMap(a => a.groups))) count.set(g, (count.get(g) || 0) + 1);
   const groupList = [...count.keys()].filter(g => g !== "Other").sort((a, b) => count.get(b) - count.get(a));
-  const sel = document.getElementById("series");
-  const seriesList = [...new Set(cards.map(c => c.series))].sort((a, b) => a === "FFBE" ? -1 : b === "FFBE" ? 1 : a.localeCompare(b));
-  sel.innerHTML += seriesList.map(s => `<option>${esc(s)}</option>`).join("");
   const reqCount = new Map(), reqLabel = new Map();
   for (const c of cards) {
     const keys = new Set();
@@ -93,11 +128,13 @@ function render() {
   if (pageState.get("nocond") === "1" && !pageState.get("req")) reqSel.value = "none";   // links from before the For filter
   pageState.list("effect").forEach(v => groups.add(v));
   pageState.list("gives").forEach(v => stats.add(v));
+  pageState.list("series").forEach(v => series.add(v));
+  seriesChips();
   restoreControls(CONTROLS);
   chipGroup(document.getElementById("f-group"), groupList, groups, "", render);
   chipGroup(document.getElementById("f-stat"), STAT_KEYS, stats, "", render);
   search = pageSearch("q", null, render);
-  for (const id of ["series", "req", "sort"]) document.getElementById(id).addEventListener("input", render);
+  for (const id of ["req", "sort"]) document.getElementById(id).addEventListener("input", render);
   render();
   keepScroll();
 })();

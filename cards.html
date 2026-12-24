@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vision cards · FFBE JP Offline DB</title>
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
 <header class="top">
@@ -14,15 +14,16 @@
 </header>
 <main>
   <h1>Vision cards</h1>
-  <p class="muted">Every JP vision card: the stats it adds and the abilities it unlocks as it levels up. Some abilities only work on units that meet a requirement.</p>
+  <p class="muted">Every vision card in the game: the stats it adds and the abilities it unlocks as it levels up. Some abilities only work on units that meet a requirement.</p>
 
   <div class="filters panel">
+    <div class="filter-row serieschips"><span class="label">Series</span><span id="f-series" class="chips"></span></div>
+    <div class="filter-row serieschips" id="collabrow" hidden><span class="label">Collab</span><span id="f-collab" class="chips"></span></div>
     <div class="filter-row"><span class="label">Effect</span><span id="f-group"></span></div>
     <div class="filter-row"><span class="label">Gives</span><span id="f-stat"></span></div>
     <div class="filter-row">
       <span class="label">Search</span>
       <input id="q" type="text" style="flex:1 1 220px; max-width:100%; min-width:0; box-sizing:border-box" placeholder="Card, song, ability, effect or unit · use OR for several">
-      <select id="series"><option value="">All series</option></select>
     </div>
     <div class="filter-row">
       <span class="label">For</span>
@@ -46,7 +47,8 @@
   <p class="summary" id="summary"></p>
   <div class="vcgrid" id="results"></div>
 </main>
-<script src="common.js?v=20"></script>
-<script src="cards.js?v=3"></script>
+<script src="sprites.js?v=48e594f3"></script>
+<script src="common.js?v=22"></script>
+<script src="cards.js?v=6"></script>
 </body>
 </html>

@@ -65,6 +65,10 @@ const turnsText = t => t == null ? "" : t === "KO" ? "until KO" : `${t}T`;
    pageState.get(k) / .list(k) read the URL; pageState.save({k: v}) writes it with replaceState (no new history step).
    Values: Set or array -> "a,b", true -> "1", "" / false / empty -> left out. */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";     // we restore it ourselves once the list is drawn
+/* Which form of a unit goes first: NV+ and NVA+, then NV and NVA, then the shifted forms (Brave Shift, SLB), then the ★ forms */
+const isShift = form => form.startsWith("Brave Shift") || form === "SLB";
+const formScore = form => form.startsWith("NV") ? (form.endsWith("+") ? 9 : 8) : isShift(form) ? 6 : 0;
+
 const pageState = {
   params: new URLSearchParams(location.search),
   get(k) { return this.params.get(k); },
@@ -227,7 +231,7 @@ async function elsewhereHTML(alts, shownIds, why) {
   if (!units.length) return "";
   const more = units.length > 12 ? ` <span class="muted">+${units.length - 12} more</span>` : "";
   return `<div class="elsewhere"><span class="muted">${esc(why)}</span>` + units.slice(0, 12).map(u =>
-    `<a class="mini" href="unit.html?id=${u.id}"><img loading="lazy" src="sprites/thumb/${u.id}.png" alt="" onerror="this.remove()">
+    `<a class="mini" href="unit.html?id=${u.id}"><img loading="lazy" src="sprites/thumb/${spriteId(u.id)}.png" alt="" onerror="this.remove()">
       <span>${highlight(u.name, alts.flat())} <em>${esc(u.form)}</em></span></a>`).join("") + more + `</div>`;
 }
 
@@ -256,7 +260,7 @@ async function setupUnitJump() {
     let s = u.lname === words.join(" ") ? 200 : 0;                     // exact name first
     if (u.lname.startsWith(words[0])) s += 100;                      // name starts with the first word
     for (const w of words) if (new RegExp(`(^|[^a-z0-9])${escRe(w)}`).test(u.lname)) s += 20;   // word starts
-    if (u.form === "NV") s += 8; else if (u.form === "Brave Shift") s += 6;
+    s += formScore(u.form);
     return s + u.rarity - u.lname.length / 100;                       // shorter names first on ties
   }
 
@@ -268,7 +272,7 @@ async function setupUnitJump() {
     sel = 0;
     box.innerHTML = hits.length ? hits.map((u, i) => `
       <a class="jump-item${i === sel ? " sel" : ""}" role="option" href="unit.html?id=${u.id}" data-i="${i}">
-        <span class="jump-thumb"><img loading="lazy" src="sprites/thumb/${u.id}.png" alt="" onerror="this.remove()"></span>
+        <span class="jump-thumb"><img loading="lazy" src="sprites/thumb/${spriteId(u.id)}.png" alt="" onerror="this.remove()"></span>
         <span class="jump-text"><span class="jump-name">${highlight(u.name, words)}</span>
           <span class="jump-meta">${esc(u.form)} · ${esc(u.id)}</span></span>
       </a>`).join("") : `<div class="jump-empty">No unit matches</div>`;

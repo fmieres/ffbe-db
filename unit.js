@@ -90,10 +90,10 @@ function setupUnitBar() {
   const bar = document.createElement("div");
   bar.className = "unitbar";
   bar.setAttribute("aria-hidden", "true");
-  const form = f => `<span class="formtag ${f.label === "Brave Shift" ? "bs" : f.label === "NV" ? "nv" : ""}">${esc(f.label)}</span>`;
-  const fill = u => bar.innerHTML = `<img src="sprites/${esc(u.id)}.png" alt="" onerror="this.remove()">
+  const form = f => `<span class="formtag ${isShift(f.label) ? "bs" : f.label.startsWith("NV") ? "nv" : ""}">${esc(f.label)}</span>`;
+  const fill = u => bar.innerHTML = `<img src="sprites/${spriteId(u.id)}.png" alt="" onerror="this.remove()">
     <div class="ub-name"><b>${esc(u.name)}</b>${form({ label: u.form })}</div>
-    ${u.forms.length > 1 ? `<div class="ub-forms">${u.forms.map(f => `<a href="unit.html?id=${f.id}" tabindex="-1"${f.id === u.id ? ` class="on" aria-current="page"` : ""}>${esc(f.label === "Brave Shift" ? "BS" : f.label)}</a>`).join("")}</div>` : ""}
+    ${u.forms.length > 1 ? `<div class="ub-forms">${u.forms.map(f => `<a href="unit.html?id=${f.id}" tabindex="-1"${f.id === u.id ? ` class="on" aria-current="page"` : ""}>${esc(f.label.replace("Brave Shift", "BS"))}</a>`).join("")}</div>` : ""}
     <button class="ub-top" title="Back to top" tabindex="-1">↑</button>`;
   document.body.append(bar);
   bar.addEventListener("click", e => { if (e.target.closest(".ub-top")) scrollTo({ top: 0, behavior: "smooth" }); });
@@ -222,7 +222,7 @@ function draw(u, tags) {
         ${u.lore ? `<div class="lore">${esc(u.lore).replace(/&lt;br&gt;/g, " ")}</div>` : ""}
       </div>
       <div class="sprite-box">
-        <img class="sprite" src="sprites/${esc(u.id)}.png" alt="${esc(u.name)} idle sprite"
+        <img class="sprite" src="sprites/${spriteId(u.id)}.png" alt="${esc(u.name)} idle sprite"
              onload="this.style.width=(this.naturalWidth*2)+'px'" onerror="this.parentNode.classList.add('none')">
         <div class="muted">ID ${esc(u.id)} · Max level ${u.max_level ?? "?"}</div>
       </div>

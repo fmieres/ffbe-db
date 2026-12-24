@@ -3,10 +3,10 @@ let units = [], search;
 
 function render() {
   const nvOnly = document.getElementById("nv").checked;
-  const list = units.filter(u => (!nvOnly || u.form === "NV") && search.matches(u.name, u.form, u.id));
+  const list = units.filter(u => (!nvOnly || u.form.startsWith("NV")) && search.matches(u.name, u.form, u.id));
   document.getElementById("count").textContent = `${list.length} of ${units.length} units`;
   document.getElementById("grid").innerHTML = list.map(u => `<a class="unitcell" href="unit.html?id=${u.id}">
-      <img loading="lazy" src="sprites/thumb/${u.id}.png" alt="" onerror="this.style.visibility='hidden'">
+      <img loading="lazy" src="sprites/thumb/${spriteId(u.id)}.png" alt="" onerror="this.style.visibility='hidden'">
       <span class="uname">${search.mark(u.name)}</span><span class="meta">${esc(u.form)}</span></a>`).join("")
     || `<p class="muted">No unit matches.</p>`;
   pageState.save({ id: pageState.get("id"), ...controlState(["q", "nv"]) });
@@ -31,7 +31,7 @@ function render() {
     <p class="muted">${boosting.length ? `<a href="leaders.html?tag=${esc(id)}">${boosting.length} leader skill${boosting.length > 1 ? "s" : ""} boost this tag →</a>` : "No leader skill boosts this tag."}</p>
     <div class="filters panel"><div class="filter-row">
       <span class="label">Search</span><input id="q" type="text" placeholder="Unit name · words in any order">
-      <label style="margin-left:14px"><input type="checkbox" id="nv"> NV only</label>
+      <label style="margin-left:14px"><input type="checkbox" id="nv"> NV forms only</label>
     </div></div>
     <p class="summary" id="count"></p>
     <div class="unitgrid" id="grid"></div>`;

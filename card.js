@@ -10,7 +10,7 @@ const TRAIT_TEST = {
   weapon: (t, v) => t[7].split(",").includes(v),                 // can equip: the game checks what is equipped in battle
 };
 const meets = (t, rules) => rules.every(g => g.some(k => { const i = k.indexOf(":"); return TRAIT_TEST[k.slice(0, i)]?.(t, k.slice(i + 1)); }));
-const formRank = u => (u.rarity || 0) * 10 + (u.form === "NV" ? 3 : u.form === "Brave Shift" ? 2 : 1);
+const formRank = u => (u.rarity || 0) * 10 + formScore(u.form);
 const SHOW_FIRST = 30;
 const condKey = cond => JSON.stringify(cond.rules);
 
@@ -46,7 +46,7 @@ function usersHTML(who) {
   return `<h2>Units that can use them</h2>
     <p class="muted">Every unit form that meets each requirement, one per unit (its highest form that does). Click a unit to open it.${[...who.values()].some(w => w.fams.some(f => f.giver)) ? ` <span class="vcgiverkey">Highlighted</span>: the units that give this card.` : ""}</p>` +
     [...who.values()].map(w => {
-      const chip = f => `<a class="mini${f.giver ? " giver" : ""}" href="unit.html?id=${f.best.id}"${f.giver ? ` title="Gives this card"` : ""}><img loading="lazy" src="sprites/thumb/${f.best.id}.png" alt="" onerror="this.remove()">
+      const chip = f => `<a class="mini${f.giver ? " giver" : ""}" href="unit.html?id=${f.best.id}"${f.giver ? ` title="Gives this card"` : ""}><img loading="lazy" src="sprites/thumb/${spriteId(f.best.id)}.png" alt="" onerror="this.remove()">
         <span>${esc(f.best.name)} <em>${esc(f.best.form)}</em>${f.forms > 1 ? ` <small class="muted">+${f.forms - 1}</small>` : ""}</span></a>`;
       return `<div class="vcwho" id="who-${w.idx}">
         <h3>${esc(w.cond.text.replace(/^(Requirement|Activation condition):\s*/i, ""))} <span class="muted">· ${w.fams.length} units</span></h3>
@@ -105,11 +105,11 @@ function abilityHTML(a, tags, units, who) {
           ${statRows.map(([k, label]) => `<tr><td>${label}</td><td class="num">+${c.stats[k][0].toLocaleString()}</td>${c.max_level > 1 ? `<td class="num"><b>+${c.stats[k][1].toLocaleString()}</b></td>` : ""}</tr>`).join("")}
         </tbody></table>` : `<p class="muted">This card adds no stats.</p>`}
         ${c.rewards.length ? `<div class="vcget"><span class="label">How to get</span>${c.rewards.map(r => { const u = units.get(r.unit); return `<a class="mini" href="unit.html?id=${r.unit}">
-          <img loading="lazy" src="sprites/thumb/${r.unit}.png" alt="" onerror="this.remove()"><span>${esc(r.name)} <em>${esc(u?.form || "")}</em></span></a>`; }).join("")}
+          <img loading="lazy" src="sprites/thumb/${spriteId(r.unit)}.png" alt="" onerror="this.remove()"><span>${esc(r.name)} <em>${esc(u?.form || "")}</em></span></a>`; }).join("")}
           <div class="muted" style="font-size:12px">Reward for raising the unit to NV EX rank ${c.rewards[0].rank}.</div></div>` : ""}
       </div>
     </div>
-    <h2>Abilities</h2>
+    <h2>Abilities</h2>${c.levels.length ? "" : `<p class="muted">This card has no abilities.</p>`}
     ${c.levels.map(l => `<div class="vclevel"><div class="vclv">${c.max_level > 1 ? `Lv ${l.level}` : "Lv 1"}</div>
       <div class="vcabs">${l.abilities.map(a => abilityHTML(a, tags, units, who)).join("")}</div></div>`).join("")}
     ${usersHTML(who)}
