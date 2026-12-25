@@ -16,7 +16,7 @@ function render() {
     const name = r.unit
       ? `<a href="unit.html?id=${r.unit}">${search.mark(r.name)}</a>`
       : `<span class="muted">not in this version</span>`;
-    const sprite = r.unit ? `<img class="thumb" loading="lazy" src="sprites/${spriteId(r.unit)}.png" alt="" onerror="this.remove()">` : "";
+    const sprite = r.unit ? `<img class="thumb" loading="lazy" src="sprites/${spriteId(r.unit)}.webp" alt="" onerror="this.remove()">` : "";
     return `<tr class="${r.unit ? "" : "absent"}">
       <td class="num rank${medal}">${r.rank}</td>
       <td class="thumbcell">${sprite}</td>

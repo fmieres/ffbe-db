@@ -11,7 +11,7 @@ function unitsTab(s, starterOnly) {
       Only units that have it at Lv 1 (no levelling or awakening)</label>
     <table class="learners"><thead><tr><th></th><th>Unit</th><th>Form</th><th>Learned</th></tr></thead><tbody>
     ${rows.map(r => `<tr>
-      <td class="thumbcell"><img loading="lazy" src="sprites/thumb/${spriteId(r.unit)}.png" alt="" onerror="this.remove()"></td>
+      <td class="thumbcell"><img loading="lazy" src="sprites/thumb/${spriteId(r.unit)}.webp" alt="" onerror="this.remove()"></td>
       <td><a href="unit.html?id=${r.unit}">${esc(r.name)}</a></td>
       <td class="muted">${esc(r.form)}</td>
       <td>${r.starter ? `<span class="badge passive">Lv 1</span>` : howLearned(r)}</td>
@@ -43,7 +43,7 @@ function itemsTab(s) {
   const id = new URLSearchParams(location.search).get("id");
   const page = document.getElementById("page");
   let s;
-  try { s = await getJSON(`data/skill/${id}.json`); }
+  try { s = await getJSON(`data/skill/${id}.bin`); }
   catch { page.innerHTML = `<p class="muted">Skill not found.</p>`; return; }
   document.title = `${s.name} · FFBE JP Offline DB`;
 

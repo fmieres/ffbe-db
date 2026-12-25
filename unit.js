@@ -32,8 +32,36 @@ function indexMultis(u) {
     multis.set(m.id, { ...m, usable: new Set(usable.map(s => s.id)), others: uniqueNames(m.plus).filter(n => !here.has(n)) });
   };
   u.skills.flatMap(multisOf).forEach(add);
-  multisIn(u.lb?.effects).forEach(add);
+  (u.lbs || []).forEach(b => multisIn(b.effects).forEach(add));
 }
+
+/* ---- limit burst; some units have several versions of it, mostly one per element: buttons switch between them ---- */
+let lbPick = null;                                                    // label of the version last picked, kept when the form changes
+
+function lbHTML(lbs) {
+  if (!lbs.length) return "";
+  const byElement = lbs.some(b => b.elements.length);
+  const labels = lbs.map((b, i) => byElement ? b.elements.join(" / ") || "No element" : `Version ${i + 1}`);
+  const at = Math.max(0, labels.indexOf(lbPick));
+  const body = b => `
+      <div class="withicon">${skillIcon(b.icon, "mid")}<b style="font-size:15px">${esc(b.name)}</b> <span class="muted">· ${b.cost_min ?? "?"}${b.cost_max !== b.cost_min ? `→${b.cost_max}` : ""} crystals · max level ${b.levels}</span></div>${multiButtons(multisIn(b.effects), b.name)}
+      <div style="margin:6px 0">${esc(b.description).replace(/&lt;br&gt;|<br>|\n/g, "<br>")}</div>
+      <table><thead><tr><th>Target</th><th>Level 1</th><th>Max level</th></tr></thead><tbody>
+      ${b.effects.map(e => `<tr><td class="muted" style="width:110px">${esc(e.target || "")}</td><td class="eff">${effectText(e.text)}</td><td class="eff">${effectText(e.text_max || e.text)}${multiHTML(e.multi)}${castsHTML(e)}</td></tr>`).join("")}
+      </tbody></table>`;
+  return `<h2>Limit Burst</h2><div class="panel">${lbs.length > 1
+    ? `<div class="chips lbpick" role="group" aria-label="Limit burst version">${labels.map((l, i) => `<button class="chip${i === at ? " on" : ""}" data-lb="${i}" aria-pressed="${i === at}">${esc(l)}</button>`).join("")}</div>` : ""}
+      ${lbs.map((b, i) => `<div class="lbver"${i === at ? "" : " hidden"}>${body(b)}</div>`).join("")}</div>`;
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-lb]");
+  if (!btn) return;
+  lbPick = btn.textContent;
+  const panel = btn.closest(".panel");
+  panel.querySelectorAll("[data-lb]").forEach(b => { b.classList.toggle("on", b === btn); b.setAttribute("aria-pressed", b === btn); });
+  panel.querySelectorAll(".lbver").forEach((d, i) => { d.hidden = i !== +btn.dataset.lb; });
+});
 
 function multiButtons(list, ownName) {
   return list.map(m => {
@@ -91,7 +119,7 @@ function setupUnitBar() {
   bar.className = "unitbar";
   bar.setAttribute("aria-hidden", "true");
   const form = f => `<span class="formtag ${isShift(f.label) ? "bs" : f.label.startsWith("NV") ? "nv" : ""}">${esc(f.label)}</span>`;
-  const fill = u => bar.innerHTML = `<img src="sprites/${spriteId(u.id)}.png" alt="" onerror="this.remove()">
+  const fill = u => bar.innerHTML = `<img src="sprites/${spriteId(u.id)}.webp" alt="" onerror="this.remove()">
     <div class="ub-name"><b>${esc(u.name)}</b>${form({ label: u.form })}</div>
     ${u.forms.length > 1 ? `<div class="ub-forms">${u.forms.map(f => `<a href="unit.html?id=${f.id}" tabindex="-1"${f.id === u.id ? ` class="on" aria-current="page"` : ""}>${esc(f.label.replace("Brave Shift", "BS"))}</a>`).join("")}</div>` : ""}
     <button class="ub-top" title="Back to top" tabindex="-1">↑</button>`;
@@ -182,12 +210,7 @@ function draw(u, tags) {
       <b>${esc(r.passive)}</b>${r.stage !== "base" ? ` <span class="badge ex">${esc(r.stage)}</span>` : ""}${r.ability !== r.passive ? ` → ${esc(r.ability)}` : ""}</div>
       <div class="tags">${debuffTags(r.debuffs)}</div></div>`).join("")}</div>` : "";
 
-  const lb = u.lb ? `<h2>Limit Burst</h2><div class="panel">
-      <div class="withicon">${skillIcon(u.lb.icon, "mid")}<b style="font-size:15px">${esc(u.lb.name)}</b> <span class="muted">· ${u.lb.cost_min ?? "?"}${u.lb.cost_max !== u.lb.cost_min ? `→${u.lb.cost_max}` : ""} crystals · max level ${u.lb.levels}</span></div>${multiButtons(multisIn(u.lb.effects), u.lb.name)}
-      <div style="margin:6px 0">${esc(u.lb.description).replace(/<br>/g, "<br>").replace(/\n/g, "<br>")}</div>
-      <table><thead><tr><th>Target</th><th>Level 1</th><th>Max level</th></tr></thead><tbody>
-      ${u.lb.effects.map(e => `<tr><td class="muted" style="width:110px">${esc(e.target || "")}</td><td class="eff">${effectText(e.text)}</td><td class="eff">${effectText(e.text_max || e.text)}${multiHTML(e.multi)}${castsHTML(e)}</td></tr>`).join("")}
-      </tbody></table></div>` : "";
+  const lb = lbHTML(u.lbs || []);
 
   const tagRows = list => TAG_GROUPS.map(g => [g, list.filter(t => tags.get(t)?.group === g)]).filter(([, ts]) => ts.length)
     .map(([g, ts]) => `<div><span class="label">${esc(g)}</span>${ts.map(t => tagLink(tags, t)).join("")}</div>`).join("");
@@ -222,9 +245,10 @@ function draw(u, tags) {
         ${u.lore ? `<div class="lore">${esc(u.lore).replace(/&lt;br&gt;/g, " ")}</div>` : ""}
       </div>
       <div class="sprite-box">
-        <img class="sprite" src="sprites/${spriteId(u.id)}.png" alt="${esc(u.name)} idle sprite"
+        <img class="sprite" src="sprites/${spriteId(u.id)}.webp" alt="${esc(u.name)} idle sprite"
              onload="this.style.width=(this.naturalWidth*2)+'px'" onerror="this.parentNode.classList.add('none')">
         <div class="muted">ID ${esc(u.id)} · Max level ${u.max_level ?? "?"}</div>
+        <a class="libmore" href="library.html?id=${esc(u.id)}">Poses, story and lines →</a>
       </div>
     </div>
     ${trig}
@@ -306,7 +330,7 @@ let UNIT_CARDS = {};                                   // unit page -> vision ca
 (async () => {
   const page = document.getElementById("page");
   const cache = new Map();
-  const load = id => cache.get(id) ?? cache.set(id, getJSON(`data/unit/${id}.json`)).get(id);
+  const load = id => cache.get(id) ?? cache.set(id, getJSON(`data/unit/${id}.bin`)).get(id);
   let tags, u;
   try { [u, tags, UNIT_CARDS] = await Promise.all([load(pageState.get("id")), allTags(), getJSON("data/unit_cards.json").catch(() => ({}))]); }
   catch { page.innerHTML = `<p>Unit ${esc(pageState.get("id"))} not found.</p>`; return; }

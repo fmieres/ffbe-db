@@ -46,7 +46,7 @@ function usersHTML(who) {
   return `<h2>Units that can use them</h2>
     <p class="muted">Every unit form that meets each requirement, one per unit (its highest form that does). Click a unit to open it.${[...who.values()].some(w => w.fams.some(f => f.giver)) ? ` <span class="vcgiverkey">Highlighted</span>: the units that give this card.` : ""}</p>` +
     [...who.values()].map(w => {
-      const chip = f => `<a class="mini${f.giver ? " giver" : ""}" href="unit.html?id=${f.best.id}"${f.giver ? ` title="Gives this card"` : ""}><img loading="lazy" src="sprites/thumb/${spriteId(f.best.id)}.png" alt="" onerror="this.remove()">
+      const chip = f => `<a class="mini${f.giver ? " giver" : ""}" href="unit.html?id=${f.best.id}"${f.giver ? ` title="Gives this card"` : ""}><img loading="lazy" src="sprites/thumb/${spriteId(f.best.id)}.webp" alt="" onerror="this.remove()">
         <span>${esc(f.best.name)} <em>${esc(f.best.form)}</em>${f.forms > 1 ? ` <small class="muted">+${f.forms - 1}</small>` : ""}</span></a>`;
       return `<div class="vcwho" id="who-${w.idx}">
         <h3>${esc(w.cond.text.replace(/^(Requirement|Activation condition):\s*/i, ""))} <span class="muted">· ${w.fams.length} units</span></h3>
@@ -95,7 +95,7 @@ function abilityHTML(a, tags, units, who) {
       ${prev ? `<a href="card.html?id=${prev.id}">‹ No. ${prev.no}</a>` : ""} ${next ? `<a href="card.html?id=${next.id}">No. ${next.no} ›</a>` : ""}</p>
     <div class="vchero">
       <div class="vcartbox">
-        ${c.art ? `<img class="vcart${c.art === "icon" ? " icon" : ""}" id="vcart" src="cards/${c.id}.png" alt="">` : `<div class="vcart none">No picture yet</div>`}
+        ${c.art ? `<img class="vcart${c.art === "icon" ? " icon" : ""}" id="vcart" src="cards/${c.id}.webp" alt="">` : `<div class="vcart none">No picture yet</div>`}
         ${c.anim ? `<button class="chip" id="vcanim">▶ Animation</button>` : ""}
       </div>
       <div>
@@ -105,7 +105,7 @@ function abilityHTML(a, tags, units, who) {
           ${statRows.map(([k, label]) => `<tr><td>${label}</td><td class="num">+${c.stats[k][0].toLocaleString()}</td>${c.max_level > 1 ? `<td class="num"><b>+${c.stats[k][1].toLocaleString()}</b></td>` : ""}</tr>`).join("")}
         </tbody></table>` : `<p class="muted">This card adds no stats.</p>`}
         ${c.rewards.length ? `<div class="vcget"><span class="label">How to get</span>${c.rewards.map(r => { const u = units.get(r.unit); return `<a class="mini" href="unit.html?id=${r.unit}">
-          <img loading="lazy" src="sprites/thumb/${spriteId(r.unit)}.png" alt="" onerror="this.remove()"><span>${esc(r.name)} <em>${esc(u?.form || "")}</em></span></a>`; }).join("")}
+          <img loading="lazy" src="sprites/thumb/${spriteId(r.unit)}.webp" alt="" onerror="this.remove()"><span>${esc(r.name)} <em>${esc(u?.form || "")}</em></span></a>`; }).join("")}
           <div class="muted" style="font-size:12px">Reward for raising the unit to NV EX rank ${c.rewards[0].rank}.</div></div>` : ""}
       </div>
     </div>
@@ -126,7 +126,7 @@ function abilityHTML(a, tags, units, who) {
   const btn = document.getElementById("vcanim");
   if (btn) btn.onclick = () => {                     // the animation is the scene alone: the game adds the frame and background
     const img = document.getElementById("vcart"), on = btn.classList.toggle("on");
-    img.src = on ? `cards/anim/${c.id}.webp` : `cards/${c.id}.png`;
+    img.src = on ? `cards/anim/${c.id}.webp` : `cards/${c.id}.webp`;
     img.classList.toggle("scene", on);
     btn.textContent = on ? "■ Card" : "▶ Animation";
   };

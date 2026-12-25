@@ -68,7 +68,7 @@ function tile(c, shown) {
   const names = [];
   for (const a of shown) if (!names.some(n => n.name === a.name)) names.push(a);
   return `<a class="vctile" href="card.html?id=${c.id}">
-    ${c.art ? `<img class="vcthumb" loading="lazy" src="cards/thumb/${c.id}.png" alt="">` : `<span class="vcthumb none">?</span>`}
+    ${c.art ? `<img class="vcthumb" loading="lazy" src="cards/thumb/${c.id}.webp" alt="">` : `<span class="vcthumb none">?</span>`}
     <span class="vcbody">
       <span class="vcname">${search.mark(c.name)}</span>
       <span class="meta">${esc(c.series)} · No. ${c.no}${c.max_level > 1 ? ` · Lv ${c.max_level}` : ""}${search.active && c.song && search.matches(c.song) ? `<br>${search.mark(c.song)}` : ""}</span>

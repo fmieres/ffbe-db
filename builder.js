@@ -47,7 +47,7 @@ const Builder = (() => {
   function slotButton(where, label, key, problem) {
     const it = key && items.get(key), card = where === "card" && key && cards.get(key), esper = where === "esper" && key && D.espers.find(e => e.id === key);
     const name = it?.name || card?.name || esper?.n;
-    const pic = it ? icon(key) : card?.art ? `<img class="gvc" src="cards/thumb/${esc(key)}.png" alt="">` : "";
+    const pic = it ? icon(key) : card?.art ? `<img class="gvc" src="cards/thumb/${esc(key)}.webp" alt="">` : "";
     const hover = it ? ` data-card="item:${esc(key)}"` : card ? ` data-card="vc:${esc(key)}"` : "";
     return `<div class="gslot${name ? " on" : ""}${problem ? " bad" : ""}">
       <button type="button" data-pick="${where}"${hover}><span class="glabel">${esc(label)}</span>
@@ -58,7 +58,7 @@ const Builder = (() => {
   /* who gives an item or card: small sprites with TMR / STMR / EX rank; links only where a tap can't be meant for the row */
   const entry = (where, key) => where === "card" ? D.cards[key] : where === "esper" ? null : D.gear[key];
   const giversHTML = (w, link) => (w || []).map(([label, id]) => {
-    const inner = `<img loading="lazy" src="sprites/thumb/${spriteId(id)}.png" alt="" onerror="this.remove()"><span class="src tmr">${esc(label)}</span><span>${esc(D.givers[id])}</span>`;
+    const inner = `<img loading="lazy" src="sprites/thumb/${spriteId(id)}.webp" alt="" onerror="this.remove()"><span class="src tmr">${esc(label)}</span><span>${esc(D.givers[id])}</span>`;
     return link ? `<a class="giver" href="unit.html?id=${esc(id)}">${inner}</a>` : `<span class="giver">${inner}</span>`;
   }).join("");
   const pageOf = (where, key) => where === "esper" ? "" : `${where === "card" ? "card" : "item"}.html?id=${encodeURIComponent(key)}`;
@@ -124,7 +124,7 @@ const Builder = (() => {
   function candidates(u, where) {
     const [name, i] = slotOf(where);
     if (name === "card") return [...cards.values()].map(c => ({ key: c.id, name: c.name, type: c.series,
-      hay: [c.name, c.series, ...c.levels.flatMap(l => l.abilities.map(a => a.name)), ...(D.cards[c.id].w || []).flatMap(([l, id]) => [l, D.givers[id]])].join(" "), pic: c.art ? `<img class="gvc" loading="lazy" src="cards/thumb/${esc(c.id)}.png" alt="">` : "", card: `vc:${c.id}` }));
+      hay: [c.name, c.series, ...c.levels.flatMap(l => l.abilities.map(a => a.name)), ...(D.cards[c.id].w || []).flatMap(([l, id]) => [l, D.givers[id]])].join(" "), pic: c.art ? `<img class="gvc" loading="lazy" src="cards/thumb/${esc(c.id)}.webp" alt="">` : "", card: `vc:${c.id}` }));
     if (name === "esper") return D.espers.map(e => ({ key: e.id, name: e.n, type: `★${e.star} Lv ${e.lv}`, hay: e.n, pic: "" }));
     const kinds = name === "materia" ? [6] : SLOT_KIND[i];
     return [...items.values()].filter(x => kinds.includes(D.gear[x.key]?.k)).map(x => {

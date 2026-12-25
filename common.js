@@ -140,7 +140,8 @@ function keepScroll() {
 async function getJSON(path) {
   const r = await fetch(path, { cache: "no-cache" });   // revalidate: data files change on rebuilds
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return r.json();
+  if (!path.endsWith(".bin")) return r.json();
+  return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text());   // tools/packed.py
 }
 
 /* Group a list of debuffs into readable tags: same kind + value + turns share one tag. */
@@ -231,7 +232,7 @@ async function elsewhereHTML(alts, shownIds, why) {
   if (!units.length) return "";
   const more = units.length > 12 ? ` <span class="muted">+${units.length - 12} more</span>` : "";
   return `<div class="elsewhere"><span class="muted">${esc(why)}</span>` + units.slice(0, 12).map(u =>
-    `<a class="mini" href="unit.html?id=${u.id}"><img loading="lazy" src="sprites/thumb/${spriteId(u.id)}.png" alt="" onerror="this.remove()">
+    `<a class="mini" href="unit.html?id=${u.id}"><img loading="lazy" src="sprites/thumb/${spriteId(u.id)}.webp" alt="" onerror="this.remove()">
       <span>${highlight(u.name, alts.flat())} <em>${esc(u.form)}</em></span></a>`).join("") + more + `</div>`;
 }
 
@@ -272,7 +273,7 @@ async function setupUnitJump() {
     sel = 0;
     box.innerHTML = hits.length ? hits.map((u, i) => `
       <a class="jump-item${i === sel ? " sel" : ""}" role="option" href="unit.html?id=${u.id}" data-i="${i}">
-        <span class="jump-thumb"><img loading="lazy" src="sprites/thumb/${spriteId(u.id)}.png" alt="" onerror="this.remove()"></span>
+        <span class="jump-thumb"><img loading="lazy" src="sprites/thumb/${spriteId(u.id)}.webp" alt="" onerror="this.remove()"></span>
         <span class="jump-text"><span class="jump-name">${highlight(u.name, words)}</span>
           <span class="jump-meta">${esc(u.form)} · ${esc(u.id)}</span></span>
       </a>`).join("") : `<div class="jump-empty">No unit matches</div>`;
@@ -380,7 +381,7 @@ function itemCardHTML(it) {
 /* the hover card of a vision card (data/cards.json) */
 function visionCardHTML(c) {
   const abil = [...new Set(c.levels.flatMap(l => l.abilities.map(a => `Lv ${l.level} · ${a.name}${a.cond ? " (req)" : ""}`)))];
-  return `<div class="hc-head">${c.art ? `<img class="hc-vc" src="cards/thumb/${c.id}.png" alt="">` : ""}<div><b>${esc(c.name)}</b>
+  return `<div class="hc-head">${c.art ? `<img class="hc-vc" src="cards/thumb/${c.id}.webp" alt="">` : ""}<div><b>${esc(c.name)}</b>
       <div class="muted">${esc(c.series)} · Vision card · Lv ${c.max_level}</div>
       <div class="hc-stats">${itemStatsHTML(Object.fromEntries(Object.entries(c.stats).map(([k, v]) => [k, v[1]])))}</div></div></div>
     ${abil.map(a => `<div>${esc(a)}</div>`).join("")}`;
