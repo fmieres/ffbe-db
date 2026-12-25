@@ -3,46 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opening debuffs · FFBE JP Offline DB</title>
-<link rel="stylesheet" href="style.css?v=43">
+<title>Units · FFBE JP Offline DB</title>
+<link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="index.html">FFBE JP Offline DB <small>JP units</small></a>
-  <nav class="nav"><a href="skills.html">Skills</a><a href="items.html">Items</a><a href="cards.html">Cards</a><a href="leaders.html">Leaders</a><a href="library.html">Library</a><a href="team.html">Team</a><a href="ranking.html">Ranking</a><a href="index.html" class="on">Opening debuffs</a></nav>
+  <nav class="nav"><a href="index.html" class="on">Units</a><a href="skills.html">Skills</a><a href="items.html">Items</a><a href="cards.html">Cards</a><a href="leaders.html">Leaders</a><a href="library.html">Library</a><a href="team.html">Team</a><a href="ranking.html">Ranking</a><a href="debuffs.html">Opening debuffs</a></nav>
   <input id="unitjump" type="text" list="unitlist" placeholder="Go to unit…">
   <datalist id="unitlist"></datalist>
 </header>
 <main>
-  <h1>Automatic enemy debuffs</h1>
-  <p class="muted">Units whose passives cast debuffs on enemies by themselves: at the start of battle, after being revived, one turn after Brave Shift, or every turn.</p>
+  <h1>Units</h1>
+  <p class="muted">Every JP unit. Search by name, series or group, like "the return" or "esper of destruction", or pick filters.</p>
 
   <div class="filters panel">
-    <div class="filter-row"><span class="label">Trigger</span><span id="f-trigger"></span></div>
-    <div class="filter-row"><span class="label">Break</span><span id="f-break"></span></div>
-    <div class="filter-row"><span class="label">Imperil</span><span id="f-imperil"></span></div>
-    <div class="filter-row"><span class="label">Ailment</span><span id="f-ailment"></span></div>
-    <div class="filter-row"><span class="label">Other</span><span id="f-other"></span></div>
     <div class="filter-row">
-      <span class="label">Search</span>
-      <input id="q" type="text" placeholder="Unit, passive or ability · words in any order">
-      <span class="label" style="width:auto;margin-left:14px">Min value</span>
-      <input id="minv" type="number" min="0" step="5" value="0" style="width:80px"> %
-      <span class="label" style="width:auto;margin-left:14px">Sort</span>
-      <select id="sort">
-        <option value="break">Strongest break</option>
-        <option value="imperil">Strongest imperil</option>
-        <option value="name">Unit name</option>
+      <input id="q" type="text" aria-label="Search units" placeholder="Name, series or group · use OR for several" style="flex:1 1 240px; min-width:0; max-width:100%; box-sizing:border-box">
+      <select id="series" aria-label="Series" style="max-width:100%; min-width:0"><option value="">Every series</option></select>
+      <select id="sort" aria-label="Sort">
+        <option value="new">Last in the library</option>
+        <option value="old">First in the library</option>
+        <option value="name">Name</option>
+        <option value="atk">ATK</option>
+        <option value="mag">MAG</option>
+        <option value="def">DEF</option>
+        <option value="spr">SPR</option>
+        <option value="hp">HP</option>
+        <option value="mp">MP</option>
       </select>
     </div>
+    <div class="filter-row serieschips"><span class="label">Element</span><span id="f-element" class="chips"></span></div>
+    <div class="filter-row serieschips"><span class="label">Role</span><span id="f-role" class="chips"></span></div>
+    <details id="groups"><summary>Groups</summary><span id="f-group" class="chips"></span></details>
+    <details id="extra"><summary>Form, equipment, gender and events</summary>
+      <div class="filter-row serieschips"><span class="label">Form</span><span id="f-form" class="chips"></span></div>
+      <div class="filter-row serieschips"><span class="label">Can equip</span><span id="f-equip" class="chips"></span></div>
+      <div class="filter-row serieschips"><span class="label">Gender</span><span id="f-gender" class="chips"></span></div>
+      <div class="filter-row serieschips"><span class="label">Events</span><span id="f-event" class="chips"></span></div>
+    </details>
+    <div class="filter-row"><label><input type="checkbox" id="every"> Show every form</label>
+      <button class="chip" id="clear" hidden style="margin-left:auto">Clear filters</button></div>
   </div>
 
-  <p class="summary" id="summary"></p>
-  <div id="elsewhere"></div>
-  <div class="results" id="results"></div>
+  <p class="summary" id="summary">Loading…</p>
+  <div class="unitgrid" id="results"></div>
+  <button class="chip" id="more" hidden style="display:block; margin:16px auto; padding:8px 18px"></button>
 </main>
 <script src="sprites.js?v=48e594f3"></script>
 <script src="common.js?v=23"></script>
-<script src="search.js?v=8"></script>
+<script src="units.js?v=1"></script>
 </body>
 </html>

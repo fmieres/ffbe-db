@@ -537,3 +537,8 @@ header.top .brand { white-space: nowrap; }
 .liblines q { font-style: italic; }
 .libmore { display: inline-block; margin-top: 6px; font-size: 13px; }
 @media (max-width: 600px) { .libstage { height: 300px; } }
+/* unit search (index.html) */
+.filters details > summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 4px 0; }
+.filters details > .chips, .filters details > .filter-row { margin-top: 8px; }
+.filters details > .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#more[hidden], #clear[hidden] { display: none !important; }
