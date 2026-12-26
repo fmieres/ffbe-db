@@ -66,7 +66,7 @@ const turnsText = t => t == null ? "" : t === "KO" ? "until KO" : `${t}T`;
    Values: Set or array -> "a,b", true -> "1", "" / false / empty -> left out. */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";     // we restore it ourselves once the list is drawn
 /* Which form of a unit goes first: NV+ and NVA+, then NV and NVA, then the shifted forms (Brave Shift, SLB), then the ★ forms */
-const isShift = form => form.startsWith("Brave Shift") || form === "SLB";
+const isShift = form => form.startsWith("Brave Shift") || form.startsWith("SLB");
 const formScore = form => form.startsWith("NV") ? (form.endsWith("+") ? 9 : 8) : isShift(form) ? 6 : 0;
 
 const pageState = {
